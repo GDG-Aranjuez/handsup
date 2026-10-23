@@ -60,6 +60,10 @@ _Avoid_: Active, current
 The time after a Talk ends during which Questions and votes are still accepted.
 _Avoid_: Cooldown, buffer
 
+**Retention period**:
+The 90 days after an Event ends, after which everything Attendees generated for it (Questions of every status, Answers, Votes, Pseudonyms) is erased. The Event, its Rooms and its Talks remain.
+_Avoid_: TTL, expiry, purge window
+
 **Stage screen**:
 The read-only display for the room that shows how to join and the Question that is On stage.
 _Avoid_: Projector view, big screen
