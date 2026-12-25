@@ -55,7 +55,8 @@ function wrap(e: unknown): BackendError {
   const code = (e as { code?: string })?.code ?? '';
   const message = (e as Error)?.message ?? String(e);
   if (code === 'resource-exhausted') report(e, 'quota');
-  else if (!['permission-denied', 'unavailable', 'not-found'].includes(code) && !code.startsWith('auth/')) report(e, code || undefined);
+  else if (!['permission-denied', 'unavailable', 'not-found'].includes(code) && !code.startsWith('auth/'))
+    report(e, code || undefined);
   if (code === 'permission-denied') return new BackendError('denied', message);
   if (code === 'unavailable') return new BackendError('offline', message);
   if (code === 'resource-exhausted') return new BackendError('quota', message);
@@ -272,7 +273,11 @@ export function createFirestoreBackend(): QaBackend {
       return onSnapshot(
         collection(db, 'events', eventId, 'rooms'),
         (s) =>
-          cb(s.docs.map((d) => mapRoom(d.id, d.data())).sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))),
+          cb(
+            s.docs
+              .map((d) => mapRoom(d.id, d.data()))
+              .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name)),
+          ),
         (e) => onError?.(wrap(e)),
       );
     },

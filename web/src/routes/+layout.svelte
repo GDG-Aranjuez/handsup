@@ -16,7 +16,11 @@
 </svelte:head>
 
 {#if !session.online}
-  <div class="bg-warn/15 px-4 py-2 text-center text-sm font-medium text-warn" role="status" data-testid="offline-banner">
+  <div
+    class="bg-warn/15 text-warn px-4 py-2 text-center text-sm font-medium"
+    role="status"
+    data-testid="offline-banner"
+  >
     {t('offline.banner')}
   </div>
 {/if}

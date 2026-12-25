@@ -26,12 +26,14 @@ export interface ImportPlan {
 export function parseImport(raw: unknown, existingCodes: Iterable<string> = []): ImportPlan {
   if (typeof raw !== 'object' || raw === null) throw new Error('El JSON debe ser un objeto');
   const obj = raw as Record<string, unknown>;
-  if (!Array.isArray(obj.rooms) || obj.rooms.length === 0) throw new Error('"rooms" debe ser una lista con al menos una sala');
+  if (!Array.isArray(obj.rooms) || obj.rooms.length === 0)
+    throw new Error('"rooms" debe ser una lista con al menos una sala');
   if (!Array.isArray(obj.talks)) throw new Error('"talks" debe ser una lista');
 
   const rooms: ImportRoom[] = obj.rooms.map((r, i) => {
     const room = r as Record<string, unknown>;
-    if (typeof room?.id !== 'string' || !/^[a-z0-9-]{1,30}$/.test(room.id)) throw new Error(`rooms[${i}].id inválido (a-z, 0-9, guion)`);
+    if (typeof room?.id !== 'string' || !/^[a-z0-9-]{1,30}$/.test(room.id))
+      throw new Error(`rooms[${i}].id inválido (a-z, 0-9, guion)`);
     if (typeof room.name !== 'string' || !room.name.trim()) throw new Error(`rooms[${i}].name requerido`);
     return { id: room.id, name: room.name.trim().slice(0, 60) };
   });

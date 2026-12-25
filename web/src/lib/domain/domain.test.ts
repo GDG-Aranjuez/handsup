@@ -11,13 +11,7 @@ import {
   pseudonymKey,
 } from './pseudonyms';
 import { generateSpeakerKey } from './speakerKey';
-import {
-  TALK_CODE_ALPHABET,
-  generateTalkCode,
-  isValidTalkCode,
-  normalizeTalkCode,
-  uniqueTalkCode,
-} from './talkCode';
+import { TALK_CODE_ALPHABET, generateTalkCode, isValidTalkCode, normalizeTalkCode, uniqueTalkCode } from './talkCode';
 import type { Question } from './types';
 
 const q = (id: string, votes: number, minute: number, status: Question['status'] = 'open'): Question => ({
@@ -46,7 +40,14 @@ describe('ordering', () => {
   });
   it('builds lanes', () => {
     const view = buildQueue(
-      [q('a', 1, 0), q('s', 9, 1, 'onstage'), q('f', 2, 2, 'followup'), q('h', 0, 3, 'hidden'), q('p', 0, 4, 'pending'), q('x', 0, 5, 'answered')],
+      [
+        q('a', 1, 0),
+        q('s', 9, 1, 'onstage'),
+        q('f', 2, 2, 'followup'),
+        q('h', 0, 3, 'hidden'),
+        q('p', 0, 4, 'pending'),
+        q('x', 0, 5, 'answered'),
+      ],
       'votes',
     );
     expect(view.onStage.map((x) => x.id)).toEqual(['s']);
@@ -143,8 +144,20 @@ describe('import', () => {
   const base = {
     rooms: [{ id: 'main', name: 'Sala' }],
     talks: [
-      { title: 'One', speakers: 'Ada', room: 'main', start: '2026-10-24T10:00:00+02:00', end: '2026-10-24T10:45:00+02:00' },
-      { code: 'ABCDE', title: 'Two', room: 'main', start: '2026-10-24T11:00:00+02:00', end: '2026-10-24T11:45:00+02:00' },
+      {
+        title: 'One',
+        speakers: 'Ada',
+        room: 'main',
+        start: '2026-10-24T10:00:00+02:00',
+        end: '2026-10-24T10:45:00+02:00',
+      },
+      {
+        code: 'ABCDE',
+        title: 'Two',
+        room: 'main',
+        start: '2026-10-24T11:00:00+02:00',
+        end: '2026-10-24T11:45:00+02:00',
+      },
     ],
   };
   it('imports and generates missing codes', () => {

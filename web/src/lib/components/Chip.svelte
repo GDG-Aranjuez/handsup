@@ -1,9 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  let {
-    tone = 'neutral',
-    children,
-  }: { tone?: 'neutral' | 'brand' | 'ok' | 'warn' | 'live'; children: Snippet } = $props();
+  let { tone = 'neutral', children }: { tone?: 'neutral' | 'brand' | 'ok' | 'warn' | 'live'; children: Snippet } =
+    $props();
   const tones = {
     neutral: 'bg-surface-2 text-ink',
     brand: 'bg-brand text-on-brand',

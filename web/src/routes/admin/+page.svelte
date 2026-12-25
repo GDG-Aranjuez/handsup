@@ -51,9 +51,20 @@
   <ul class="flex flex-col gap-2">
     {#each events as e (e.id)}
       <li>
-        <a class="card flex items-center gap-3 hover:bg-surface-2" href="{base}/admin/e/{e.id}" data-testid="admin-event">
-          <span class="grid h-10 w-10 place-items-center rounded-lg text-lg font-bold" style="background:{e.branding.primary};color:#fff">✋</span>
-          <span class="flex-1"><span class="block font-semibold">{e.name}</span><span class="text-sm text-muted">{e.id}</span></span>
+        <a
+          class="card hover:bg-surface-2 flex items-center gap-3"
+          href="{base}/admin/e/{e.id}"
+          data-testid="admin-event"
+        >
+          <span
+            class="grid h-10 w-10 place-items-center rounded-lg text-lg font-bold"
+            style="background:{e.branding.primary};color:#fff"
+          >
+            ✋
+          </span>
+          <span class="flex-1">
+            <span class="block font-semibold">{e.name}</span><span class="text-muted text-sm">{e.id}</span>
+          </span>
         </a>
       </li>
     {/each}
@@ -68,7 +79,14 @@
       </div>
       <div>
         <label class="label" for="ev-slug">{t('admin.eventSlug')}</label>
-        <input id="ev-slug" class="input font-mono" bind:value={slug} placeholder="fresonfest-2027" autocapitalize="none" autocomplete="off" />
+        <input
+          id="ev-slug"
+          class="input font-mono"
+          bind:value={slug}
+          placeholder="fresonfest-2027"
+          autocapitalize="none"
+          autocomplete="off"
+        />
         {#if slug && !slugOk}<p class="mt-1 text-xs text-[#c0262d]">{t('admin.slugHelp')}</p>{/if}
       </div>
       <button class="btn-primary" type="submit" disabled={!slugOk || !name.trim()}>{t('admin.create')}</button>

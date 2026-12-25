@@ -1,7 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state';
   import { base } from '#lib/paths';
-  import { onMount } from 'svelte';
   import { backend } from '#lib/backend';
   import Icon from '#lib/components/Icon.svelte';
   import { DEFAULT_BRANDING } from '#lib/domain/types';
@@ -47,7 +46,7 @@
 </script>
 
 {#if allowed === null}
-  <p class="p-10 text-center text-muted">{t('common.loading')}</p>
+  <p class="text-muted p-10 text-center">{t('common.loading')}</p>
 {:else if allowed === false}
   <main class="mx-auto max-w-md px-4 py-16 text-center" data-testid="no-access">
     <p class="text-lg font-semibold">{t('admin.noAccess')}</p>
@@ -56,14 +55,18 @@
 {:else}
   <div class="mx-auto max-w-5xl px-4 pt-4">
     <div class="flex items-center gap-3">
-      <a href="{base}/admin" class="text-muted hover:text-ink" aria-label={t('common.back')}><Icon name="back" size={20} /></a>
+      <a href="{base}/admin" class="text-muted hover:text-ink" aria-label={t('common.back')}>
+        <Icon name="back" size={20} />
+      </a>
       <h1 class="truncate text-xl font-bold" data-testid="admin-event-name">{ctx.event?.name ?? eventId}</h1>
     </div>
-    <nav class="mt-3 flex gap-1 border-b border-line" aria-label="admin">
-      {#each tabs as tab}
+    <nav class="border-line mt-3 flex gap-1 border-b" aria-label="admin">
+      {#each tabs as tab (tab.href)}
         <a
           href={tab.href}
-          class="-mb-px border-b-2 px-4 py-2 text-sm font-semibold {active(tab.href, tab.exact) ? 'border-brand text-ink' : 'border-transparent text-muted hover:text-ink'}"
+          class="-mb-px border-b-2 px-4 py-2 text-sm font-semibold {active(tab.href, tab.exact)
+            ? 'border-brand text-ink'
+            : 'text-muted hover:text-ink border-transparent'}"
         >
           {tab.label}
         </a>

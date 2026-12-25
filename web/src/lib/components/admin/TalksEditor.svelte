@@ -27,6 +27,7 @@
 
   function startNew() {
     const last = ctx.talks.at(-1);
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- a local value, never rendered
     const base = last ? new Date(last.end.getTime() + 10 * 60_000) : new Date();
     base.setSeconds(0, 0);
     editing = 'new';
@@ -98,9 +99,16 @@
 <section class="flex flex-col gap-3" data-testid="talks-editor">
   <div class="flex items-center">
     <h2 class="text-lg font-bold">{t('setup.talks')}</h2>
-    <button class="btn-primary ml-auto !min-h-10" onclick={startNew} disabled={ctx.rooms.length === 0} data-testid="new-talk"><Icon name="plus" size={16} />{t('setup.addTalk')}</button>
+    <button
+      class="btn-primary ml-auto !min-h-10"
+      onclick={startNew}
+      disabled={ctx.rooms.length === 0}
+      data-testid="new-talk"
+    >
+      <Icon name="plus" size={16} />{t('setup.addTalk')}
+    </button>
   </div>
-  {#if ctx.rooms.length === 0}<p class="text-sm text-warn">{t('setup.needRoom')}</p>{/if}
+  {#if ctx.rooms.length === 0}<p class="text-warn text-sm">{t('setup.needRoom')}</p>{/if}
 
   {#if editing}
     <form class="card flex flex-col gap-3" onsubmit={save} data-testid="talk-form">
@@ -116,9 +124,9 @@
         <div>
           <label class="label" for="tk-room">{t('setup.room')}</label>
           <select id="tk-room" class="input" bind:value={roomId} disabled={ctx.talk(code)?.state === 'live'}>
-            {#each ctx.rooms as r}<option value={r.id}>{r.name}</option>{/each}
+            {#each ctx.rooms as r (r.id)}<option value={r.id}>{r.name}</option>{/each}
           </select>
-          {#if ctx.talk(code)?.state === 'live'}<p class="mt-1 text-xs text-muted">{t('setup.roomLive')}</p>{/if}
+          {#if ctx.talk(code)?.state === 'live'}<p class="text-muted mt-1 text-xs">{t('setup.roomLive')}</p>{/if}
         </div>
         <div>
           <label class="label" for="tk-start">{t('setup.start')}</label>
@@ -132,17 +140,21 @@
           <label class="label" for="tk-code">{t('admin.talkCode')}</label>
           <input
             id="tk-code"
-            class="input font-mono uppercase tracking-widest"
+            class="input font-mono tracking-widest uppercase"
             bind:value={code}
             oninput={() => (code = normalizeTalkCode(code))}
             readonly={editing !== 'new'}
             maxlength="5"
           />
-          {#if code && !isValidTalkCode(code)}<p class="mt-1 text-xs text-warn" role="alert">{t('setup.codeHelp')}</p>{/if}
+          {#if code && !isValidTalkCode(code)}<p class="text-warn mt-1 text-xs" role="alert">
+              {t('setup.codeHelp')}
+            </p>{/if}
         </div>
       </div>
       <div class="flex gap-2">
-        <button class="btn-primary" type="submit" disabled={!valid || saving} data-testid="save-talk">{t('common.save')}</button>
+        <button class="btn-primary" type="submit" disabled={!valid || saving} data-testid="save-talk">
+          {t('common.save')}
+        </button>
         <button class="btn-ghost" type="button" onclick={() => (editing = null)}>{t('common.cancel')}</button>
       </div>
     </form>
@@ -151,14 +163,20 @@
   <ul class="flex flex-col gap-2">
     {#each ctx.talks as tk (tk.id)}
       <li class="card flex items-center gap-3 !p-3" data-testid="setup-talk">
-        <span class="w-12 shrink-0 font-mono text-sm text-muted">{formatTime(tk.start)}</span>
+        <span class="text-muted w-12 shrink-0 font-mono text-sm">{formatTime(tk.start)}</span>
         <span class="min-w-0 flex-1">
           <span class="block truncate font-medium">{tk.title}</span>
-          <span class="block truncate text-sm text-muted">{tk.speakers} · {ctx.room(tk.roomId)?.name ?? '—'}</span>
+          <span class="text-muted block truncate text-sm">{tk.speakers} · {ctx.room(tk.roomId)?.name ?? '—'}</span>
         </span>
-        <span class="font-mono text-sm tracking-widest text-muted">{tk.id}</span>
-        <button class="btn-ghost !min-h-9 !px-3" onclick={() => startEdit(tk)} aria-label={t('common.edit')}><Icon name="pencil" size={16} /></button>
-        <button class="btn-danger !min-h-9 !px-3" onclick={() => remove(tk.id)} aria-label={confirmDelete === tk.id ? undefined : t('common.delete')}>
+        <span class="text-muted font-mono text-sm tracking-widest">{tk.id}</span>
+        <button class="btn-ghost !min-h-9 !px-3" onclick={() => startEdit(tk)} aria-label={t('common.edit')}>
+          <Icon name="pencil" size={16} />
+        </button>
+        <button
+          class="btn-danger !min-h-9 !px-3"
+          onclick={() => remove(tk.id)}
+          aria-label={confirmDelete === tk.id ? undefined : t('common.delete')}
+        >
           {#if confirmDelete === tk.id}{t('common.sure')}{:else}<Icon name="trash" size={16} />{/if}
         </button>
       </li>

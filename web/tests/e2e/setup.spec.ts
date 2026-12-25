@@ -38,9 +38,18 @@ test.describe.serial('event setup', () => {
     await expect(page.getByTestId('import-error')).toBeVisible();
     await page.getByTestId('import-text').fill(
       JSON.stringify({
-        rooms: [{ id: 'sala-principal', name: 'Sala Principal' }, { id: 'taller', name: 'Taller' }],
+        rooms: [
+          { id: 'sala-principal', name: 'Sala Principal' },
+          { id: 'taller', name: 'Taller' },
+        ],
         talks: [
-          { title: 'Charla A', speakers: 'X', room: 'sala-principal', start: '2027-05-01T10:00:00+02:00', end: '2027-05-01T10:45:00+02:00' },
+          {
+            title: 'Charla A',
+            speakers: 'X',
+            room: 'sala-principal',
+            start: '2027-05-01T10:00:00+02:00',
+            end: '2027-05-01T10:45:00+02:00',
+          },
           { title: 'Taller B', room: 'taller', start: '2027-05-01T11:00:00+02:00', end: '2027-05-01T12:00:00+02:00' },
         ],
       }),
@@ -79,7 +88,9 @@ test.describe.serial('event setup', () => {
     await page.goto(`/e/${SLUG}`);
     await expect(page.locator('header')).toContainText('Partner Conf 2027');
     await expect(page.getByTestId('agenda-item')).toHaveCount(3);
-    const brand = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--brand').trim());
+    const brand = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--brand').trim(),
+    );
     expect(brand).toBe('#1a73e8');
     await page.getByTestId('no-live').waitFor();
     // wrong code is rejected, right code opens the talk

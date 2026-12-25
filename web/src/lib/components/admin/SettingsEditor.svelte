@@ -40,11 +40,19 @@
   <div class="card flex flex-col gap-4">
     <label class="flex items-start gap-3">
       <input type="checkbox" class="mt-1 h-5 w-5" bind:checked={voting} data-testid="set-voting" />
-      <span><span class="block font-medium">{t('setup.voting')}</span><span class="text-sm text-muted">{t('setup.votingHelp')}</span></span>
+      <span>
+        <span class="block font-medium">{t('setup.voting')}</span><span class="text-muted text-sm">
+          {t('setup.votingHelp')}
+        </span>
+      </span>
     </label>
     <label class="flex items-start gap-3">
       <input type="checkbox" class="mt-1 h-5 w-5" bind:checked={preApproval} data-testid="set-preapproval" />
-      <span><span class="block font-medium">{t('setup.preApproval')}</span><span class="text-sm text-muted">{t('setup.preApprovalHelp')}</span></span>
+      <span>
+        <span class="block font-medium">{t('setup.preApproval')}</span><span class="text-muted text-sm">
+          {t('setup.preApprovalHelp')}
+        </span>
+      </span>
     </label>
     <div>
       <label class="label" for="s-sort">{t('setup.defaultSort')}</label>
@@ -56,7 +64,7 @@
     <div>
       <label class="label" for="s-grace">{t('setup.grace')}</label>
       <input id="s-grace" class="input w-32" type="number" min="0" max="240" bind:value={graceMin} />
-      <p class="mt-1 text-sm text-muted">{t('setup.graceHelp')}</p>
+      <p class="text-muted mt-1 text-sm">{t('setup.graceHelp')}</p>
     </div>
   </div>
   <button class="btn-primary w-fit" type="submit" data-testid="save-settings">{t('common.save')}</button>

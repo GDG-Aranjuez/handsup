@@ -18,7 +18,9 @@ const EXPANSIONS: Record<string, string[]> = {
   'delivery.${delivery}.short': ['delivery.speak.short', 'delivery.read.short'],
   'lane.${l}': ['open', 'pending', 'followup', 'answered', 'hidden'].map((s) => `lane.${s}`),
   'setup.tab.${k}': ['talks', 'rooms', 'branding', 'settings', 'team', 'data'].map((s) => `setup.tab.${s}`),
-  'status.${q.status}': ['pending', 'open', 'onstage', 'answered', 'followup', 'hidden', 'withdrawn'].map((s) => `status.${s}`),
+  'status.${q.status}': ['pending', 'open', 'onstage', 'answered', 'followup', 'hidden', 'withdrawn'].map(
+    (s) => `status.${s}`,
+  ),
   'filter.all': ['filter.all'],
 };
 
