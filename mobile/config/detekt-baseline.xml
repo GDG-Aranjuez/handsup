@@ -1,0 +1,33 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:AttendeeScreens.kt$redirected || route.browse || !st.loaded || st.liveTalks.isEmpty()</ID>
+    <ID>CompositionLocalAllowlist:Theme.kt$LocalTokens</ID>
+    <ID>FunctionNaming:IosEntry.kt$fun MainViewController( useEmulator: Boolean, emulatorHost: String, defaultEventId: String, webBaseUrl: String, ): UIViewController</ID>
+    <ID>InstanceOfCheckForException:AttendeeScreens.kt$e is BackendError</ID>
+    <ID>InvalidPackageDeclaration:Platform.android.kt$package es.gdgaranjuez.handsup.ui</ID>
+    <ID>InvalidPackageDeclaration:Platform.ios.kt$package es.gdgaranjuez.handsup.ui</ID>
+    <ID>LambdaParameterInRestartableEffect:EventState.kt$gate</ID>
+    <ID>LongParameterList:Backend.kt$QaBackend$( eventId: String, talkId: String, uid: String, pseudonym: String, text: String, delivery: Delivery, preApproval: Boolean, )</ID>
+    <ID>ModifierClickableOrder:AttendeeScreens.kt$clickable(onClick = onClick)</ID>
+    <ID>MutableStateAutoboxing:AdminScreens.kt$mutableStateOf(0)</ID>
+    <ID>SpreadOperator:FirestoreBackend.kt$FirestoreBackend$(*pairs.toTypedArray())</ID>
+    <ID>SwallowedException:AdminScreens.kt$e: Throwable</ID>
+    <ID>SwallowedException:AndroidServices.kt$AndroidServices$e: GetCredentialException</ID>
+    <ID>SwallowedException:AttendeeScreens.kt$e: Throwable</ID>
+    <ID>SwallowedException:FirestoreBackend.kt$FirestoreBackend$e: Throwable</ID>
+    <ID>SwallowedException:Importer.kt$e: Exception</ID>
+    <ID>SwallowedException:SetupScreens.kt$e: Throwable</ID>
+    <ID>SwallowedException:TimeUtil.kt$e: IllegalArgumentException</ID>
+    <ID>ThrowsCount:AttendeeScreens.kt$@Composable fun TalkScreen(app: AppModel, route: Route.Talk)</ID>
+    <ID>ThrowsCount:Importer.kt$fun parseImport(json: String, existingCodes: Collection&lt;String&gt; = emptyList(), random: Random = Random.Default): ImportPlan</ID>
+    <ID>TooGenericExceptionCaught:AdminScreens.kt$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:AttendeeScreens.kt$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:EventState.kt$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:FirestoreBackend.kt$FirestoreBackend$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:FirestoreBackend.kt$e: Throwable</ID>
+    <ID>TooGenericExceptionCaught:Importer.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SetupScreens.kt$e: Throwable</ID>
+  </CurrentIssues>
+</SmellBaseline>

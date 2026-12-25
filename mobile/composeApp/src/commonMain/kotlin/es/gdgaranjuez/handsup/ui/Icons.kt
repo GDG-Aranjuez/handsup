@@ -52,7 +52,11 @@ enum class AppIcon(vararg val paths: String) {
 
 private fun build(icon: AppIcon): ImageVector {
     val b = ImageVector.Builder(
-        name = icon.name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f,
+        name = icon.name,
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
     )
     icon.paths.forEach { d ->
         b.addPath(

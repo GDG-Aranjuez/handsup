@@ -17,7 +17,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class StringsTest {
-    @AfterTest fun reset() { I18n.lang = Lang.ES }
+    @AfterTest fun reset() {
+        I18n.lang = Lang.ES
+    }
 
     private val placeholder = Regex("\\{(\\w+)\\}")
     private fun placeholders(s: String) = placeholder.findAll(s).map { it.groupValues[1] }.toSortedSet()
@@ -55,8 +57,7 @@ class TimeUtilTest {
         assertEquals(8 * 3_600_000L, ms % 86_400_000L)
     }
 
-    @Test fun acceptsSingleDigitHours() =
-        assertEquals(parseLocal("2026-10-24", "09:05", madrid), parseLocal("2026-10-24", "9:05", madrid))
+    @Test fun acceptsSingleDigitHours() = assertEquals(parseLocal("2026-10-24", "09:05", madrid), parseLocal("2026-10-24", "9:05", madrid))
 
     @Test fun rejectsMalformedInput() {
         assertNull(parseLocal("24/10/2026", "10:00", madrid))
@@ -77,7 +78,8 @@ class NavigatorTest {
         assertEquals(Route.Event("e", browse = true), nav.current)
         nav.pop()
         assertEquals(Route.Event("e"), nav.current)
-        nav.pop(); nav.pop()
+        nav.pop()
+        nav.pop()
         assertEquals(Route.Home, nav.current)
     }
 

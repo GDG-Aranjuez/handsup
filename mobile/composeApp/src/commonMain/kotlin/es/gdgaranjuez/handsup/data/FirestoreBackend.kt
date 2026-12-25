@@ -47,9 +47,12 @@ private fun Throwable.toBackendError(): BackendError {
         message?.contains("Missing or insufficient permissions", ignoreCase = true) == true
     return when {
         denied -> BackendError(BackendError.Kind.DENIED, message.orEmpty())
+
         message?.contains("UNAVAILABLE", ignoreCase = true) == true -> BackendError(BackendError.Kind.OFFLINE, message.orEmpty())
+
         message?.contains("RESOURCE_EXHAUSTED", ignoreCase = true) == true ||
             message?.contains("quota", ignoreCase = true) == true -> BackendError(BackendError.Kind.QUOTA, message.orEmpty())
+
         else -> BackendError(BackendError.Kind.UNKNOWN, message.orEmpty())
     }
 }
@@ -76,8 +79,7 @@ class FirestoreBackend : QaBackend {
     private fun questionRef(e: String, t: String, q: String) = questions(e, t).document(q)
     private fun attendeeRef(e: String, u: String) = event(e).collection("attendees").document(u)
     private fun claimRef(e: String, name: String) = event(e).collection("pseudonyms").document(pseudonymKey(name))
-    private fun voteRef(e: String, t: String, u: String, q: String) =
-        talkRef(e, t).collection("votes").document("${u}_$q")
+    private fun voteRef(e: String, t: String, u: String, q: String) = talkRef(e, t).collection("votes").document("${u}_$q")
 
     // ---------- auth ----------
 
@@ -89,8 +91,7 @@ class FirestoreBackend : QaBackend {
         guard { auth.signInAnonymously().user!!.toAuthUser() }
     }
 
-    override suspend fun signInEmail(email: String, password: String): AuthUser =
-        guard { auth.signInWithEmailAndPassword(email.trim(), password).user!!.toAuthUser() }
+    override suspend fun signInEmail(email: String, password: String): AuthUser = guard { auth.signInWithEmailAndPassword(email.trim(), password).user!!.toAuthUser() }
 
     override suspend fun registerEmail(email: String, password: String): AuthUser = guard {
         val user = auth.createUserWithEmailAndPassword(email.trim(), password).user!!
@@ -98,8 +99,7 @@ class FirestoreBackend : QaBackend {
         user.toAuthUser()
     }
 
-    override suspend fun signInGoogle(idToken: String): AuthUser =
-        guard { auth.signInWithCredential(GoogleAuthProvider.credential(idToken, null)).user!!.toAuthUser() }
+    override suspend fun signInGoogle(idToken: String): AuthUser = guard { auth.signInWithCredential(GoogleAuthProvider.credential(idToken, null)).user!!.toAuthUser() }
 
     override suspend fun signOut() = auth.signOut()
 
@@ -137,7 +137,10 @@ class FirestoreBackend : QaBackend {
         name = name,
         branding = Branding(branding.primary, branding.accent, branding.logo, branding.tagline),
         settings = EventSettings(
-            settings.voting, SortMode.fromWire(settings.defaultSort), settings.preApproval, settings.graceMin,
+            settings.voting,
+            SortMode.fromWire(settings.defaultSort),
+            settings.preApproval,
+            settings.graceMin,
         ),
     )
 
@@ -145,29 +148,26 @@ class FirestoreBackend : QaBackend {
         db.collection("events").get().documents.map { it.data<EventRead>().toDomain(it.id) }
     }
 
-    override fun watchEvent(eventId: String): Flow<EventDoc?> =
-        event(eventId).snapshots.map { if (it.exists) it.data<EventRead>().toDomain(it.id) else null }
-            .catch { throw it.toBackendError() }
+    override fun watchEvent(eventId: String): Flow<EventDoc?> = event(eventId).snapshots.map { if (it.exists) it.data<EventRead>().toDomain(it.id) else null }
+        .catch { throw it.toBackendError() }
 
-    override fun watchRooms(eventId: String): Flow<List<Room>> =
-        event(eventId).collection("rooms").snapshots.map { snap ->
-            snap.documents.map {
-                val r = it.data<RoomWire>()
-                Room(it.id, r.name, r.liveTalkId, r.order)
-            }.sortedWith(compareBy<Room> { it.order }.thenBy { it.name })
-        }.catch { throw it.toBackendError() }
+    override fun watchRooms(eventId: String): Flow<List<Room>> = event(eventId).collection("rooms").snapshots.map { snap ->
+        snap.documents.map {
+            val r = it.data<RoomWire>()
+            Room(it.id, r.name, r.liveTalkId, r.order)
+        }.sortedWith(compareBy<Room> { it.order }.thenBy { it.name })
+    }.catch { throw it.toBackendError() }
 
-    override fun watchTalks(eventId: String): Flow<List<Talk>> =
-        event(eventId).collection("talks").snapshots.map { snap ->
-            snap.documents.map {
-                val t = it.data<TalkRead>()
-                Talk(
-                    id = it.id, title = t.title, speakers = t.speakers, roomId = t.roomId,
-                    startMs = t.start.ms(), endMs = t.end.ms(), state = TalkState.fromWire(t.state),
-                    questionsClosed = t.questionsClosed, endedAtMs = t.endedAt?.ms(),
-                )
-            }.sortedBy { it.startMs }
-        }.catch { throw it.toBackendError() }
+    override fun watchTalks(eventId: String): Flow<List<Talk>> = event(eventId).collection("talks").snapshots.map { snap ->
+        snap.documents.map {
+            val t = it.data<TalkRead>()
+            Talk(
+                id = it.id, title = t.title, speakers = t.speakers, roomId = t.roomId,
+                startMs = t.start.ms(), endMs = t.end.ms(), state = TalkState.fromWire(t.state),
+                questionsClosed = t.questionsClosed, endedAtMs = t.endedAt?.ms(),
+            )
+        }.sortedBy { it.startMs }
+    }.catch { throw it.toBackendError() }
 
     private fun mapQuestion(id: String, q: QuestionRead, nowMs: Long) = Question(
         id = id,
@@ -183,7 +183,10 @@ class FirestoreBackend : QaBackend {
     )
 
     override fun watchQuestions(
-        eventId: String, talkId: String, scope: QuestionScope, uid: String?,
+        eventId: String,
+        talkId: String,
+        scope: QuestionScope,
+        uid: String?,
     ): Flow<List<Question>> {
         val col = questions(eventId, talkId)
         val query = when (scope) {
@@ -197,14 +200,12 @@ class FirestoreBackend : QaBackend {
         }.catch { throw it.toBackendError() }
     }
 
-    override fun watchMyVotes(eventId: String, talkId: String, uid: String): Flow<Set<String>> =
-        talkRef(eventId, talkId).collection("votes").where { "uid" equalTo uid }.snapshots
-            .map { snap -> snap.documents.map { it.data<VoteRead>().q }.toSet() }
-            .catch { throw it.toBackendError() }
+    override fun watchMyVotes(eventId: String, talkId: String, uid: String): Flow<Set<String>> = talkRef(eventId, talkId).collection("votes").where { "uid" equalTo uid }.snapshots
+        .map { snap -> snap.documents.map { it.data<VoteRead>().q }.toSet() }
+        .catch { throw it.toBackendError() }
 
-    override fun watchOrganizers(eventId: String): Flow<List<String>> =
-        event(eventId).collection("organizers").snapshots.map { snap -> snap.documents.map { it.id }.sorted() }
-            .catch { emit(emptyList()) }
+    override fun watchOrganizers(eventId: String): Flow<List<String>> = event(eventId).collection("organizers").snapshots.map { snap -> snap.documents.map { it.id }.sorted() }
+        .catch { emit(emptyList()) }
 
     // ---------- attendee ----------
 
@@ -288,8 +289,13 @@ class FirestoreBackend : QaBackend {
     }
 
     override suspend fun ask(
-        eventId: String, talkId: String, uid: String, pseudonym: String,
-        text: String, delivery: Delivery, preApproval: Boolean,
+        eventId: String,
+        talkId: String,
+        uid: String,
+        pseudonym: String,
+        text: String,
+        delivery: Delivery,
+        preApproval: Boolean,
     ) = guard {
         val att = attendeeRef(eventId, uid).get()
         if (!att.exists) throw BackendError(BackendError.Kind.NOT_FOUND, "join the event first")
@@ -298,8 +304,13 @@ class FirestoreBackend : QaBackend {
         b.set(
             questionRef(eventId, talkId, "${uid}_$next"),
             QuestionWrite(
-                text = text, delivery = delivery.wire, authorUid = uid, pseudonym = pseudonym,
-                status = if (preApproval) "pending" else "open", votes = 0, createdAt = Timestamp.ServerTimestamp,
+                text = text,
+                delivery = delivery.wire,
+                authorUid = uid,
+                pseudonym = pseudonym,
+                status = if (preApproval) "pending" else "open",
+                votes = 0,
+                createdAt = Timestamp.ServerTimestamp,
             ),
         )
         b.update(
@@ -325,11 +336,14 @@ class FirestoreBackend : QaBackend {
         b.commit()
     }
 
-    override suspend fun withdrawQuestion(eventId: String, talkId: String, questionId: String) =
-        guard { questionRef(eventId, talkId, questionId).update("status" to "withdrawn") }
+    override suspend fun withdrawQuestion(eventId: String, talkId: String, questionId: String) = guard { questionRef(eventId, talkId, questionId).update("status" to "withdrawn") }
 
     override suspend fun editQuestion(
-        eventId: String, talkId: String, questionId: String, text: String?, delivery: Delivery?,
+        eventId: String,
+        talkId: String,
+        questionId: String,
+        text: String?,
+        delivery: Delivery?,
     ) = guard {
         val pairs = buildList {
             if (text != null) add("text" to text)
@@ -340,8 +354,7 @@ class FirestoreBackend : QaBackend {
 
     // ---------- organizer ----------
 
-    override suspend fun setQuestionStatus(eventId: String, talkId: String, questionId: String, status: QuestionStatus) =
-        guard { questionRef(eventId, talkId, questionId).update("status" to status.wire) }
+    override suspend fun setQuestionStatus(eventId: String, talkId: String, questionId: String, status: QuestionStatus) = guard { questionRef(eventId, talkId, questionId).update("status" to status.wire) }
 
     override suspend fun putOnStage(eventId: String, talkId: String, questionId: String, previousIds: List<String>) = guard {
         val b = db.batch()
@@ -373,16 +386,20 @@ class FirestoreBackend : QaBackend {
         b.commit()
     }
 
-    override suspend fun setQuestionsClosed(eventId: String, talkId: String, closed: Boolean) =
-        guard { talkRef(eventId, talkId).update("questionsClosed" to closed) }
+    override suspend fun setQuestionsClosed(eventId: String, talkId: String, closed: Boolean) = guard { talkRef(eventId, talkId).update("questionsClosed" to closed) }
 
     private fun Talk.toWire() = TalkWrite(
-        title = title, speakers = speakers, roomId = roomId, start = ms(startMs), end = ms(endMs),
-        state = state.wire, questionsClosed = questionsClosed, endedAt = endedAtMs?.let(::ms),
+        title = title,
+        speakers = speakers,
+        roomId = roomId,
+        start = ms(startMs),
+        end = ms(endMs),
+        state = state.wire,
+        questionsClosed = questionsClosed,
+        endedAt = endedAtMs?.let(::ms),
     )
 
-    override suspend fun saveTalk(eventId: String, talk: Talk) =
-        guard { talkRef(eventId, talk.id).set(talk.toWire(), encodeDefaults = false) }
+    override suspend fun saveTalk(eventId: String, talk: Talk) = guard { talkRef(eventId, talk.id).set(talk.toWire(), encodeDefaults = false) }
 
     /** Deletes of everything Attendees generated under a talk, plus its speaker link. */
     private suspend fun talkContentOps(eventId: String, talkId: String): List<(WriteBatch) -> Unit> {
@@ -411,8 +428,7 @@ class FirestoreBackend : QaBackend {
         event(eventId).collection("rooms").document(room.id).set(RoomWire(room.name, room.liveTalkId, room.order))
     }
 
-    override suspend fun deleteRoom(eventId: String, roomId: String) =
-        guard { event(eventId).collection("rooms").document(roomId).delete() }
+    override suspend fun deleteRoom(eventId: String, roomId: String) = guard { event(eventId).collection("rooms").document(roomId).delete() }
 
     private fun EventDoc.toWrite(createdAt: Boolean) = EventWrite(
         name = name,
@@ -454,8 +470,7 @@ class FirestoreBackend : QaBackend {
             .set(OrganizerWire(Timestamp.ServerTimestamp))
     }
 
-    override suspend fun removeOrganizer(eventId: String, email: String) =
-        guard { event(eventId).collection("organizers").document(email.lowercase()).delete() }
+    override suspend fun removeOrganizer(eventId: String, email: String) = guard { event(eventId).collection("organizers").document(email.lowercase()).delete() }
 
     override suspend fun importPlan(eventId: String, plan: ImportPlan) = guard {
         val roomsCol = event(eventId).collection("rooms")
@@ -484,8 +499,11 @@ class FirestoreBackend : QaBackend {
                 } else {
                     b.update(
                         talkRef(eventId, t.code),
-                        "title" to t.title, "speakers" to t.speakers, "roomId" to roomId,
-                        "start" to ms(t.startMs), "end" to ms(t.endMs),
+                        "title" to t.title,
+                        "speakers" to t.speakers,
+                        "roomId" to roomId,
+                        "start" to ms(t.startMs),
+                        "end" to ms(t.endMs),
                     )
                 }
             }

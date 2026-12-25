@@ -1,0 +1,29 @@
+# Overrides on top of detekt's defaults (buildUponDefaultConfig).
+complexity:
+  LongMethod:
+    active: false
+  LongParameterList:
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    active: false
+  CyclomaticComplexMethod:
+    active: false
+style:
+  MagicNumber:
+    active: false
+  ReturnCount:
+    active: false
+  MaxLineLength:
+    active: false
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  MatchingDeclarationName:
+    active: false
+Compose:
+  ComposableParamOrder:
+    active: false
+  ModifierMissing:
+    active: false
+  ModifierNotUsedAtRoot:
+    active: false

@@ -40,6 +40,7 @@ interface QaBackend {
     val authState: Flow<AuthUser?>
     suspend fun ensureAnonymous(): AuthUser
     suspend fun signInEmail(email: String, password: String): AuthUser
+
     /** Creates the account and sends a verification email; the rules need a verified email. */
     suspend fun registerEmail(email: String, password: String): AuthUser
     suspend fun signInGoogle(idToken: String): AuthUser
@@ -60,8 +61,13 @@ interface QaBackend {
     suspend fun joinEvent(eventId: String, uid: String): Attendee
     suspend fun changePseudonym(eventId: String, uid: String, name: String? = null): String
     suspend fun ask(
-        eventId: String, talkId: String, uid: String, pseudonym: String,
-        text: String, delivery: Delivery, preApproval: Boolean,
+        eventId: String,
+        talkId: String,
+        uid: String,
+        pseudonym: String,
+        text: String,
+        delivery: Delivery,
+        preApproval: Boolean,
     )
     suspend fun vote(eventId: String, talkId: String, questionId: String, uid: String)
     suspend fun unvote(eventId: String, talkId: String, questionId: String, uid: String)
@@ -70,6 +76,7 @@ interface QaBackend {
 
     // organizer
     suspend fun setQuestionStatus(eventId: String, talkId: String, questionId: String, status: QuestionStatus)
+
     /** Moves a question on stage and marks the previously on-stage ones answered. */
     suspend fun putOnStage(eventId: String, talkId: String, questionId: String, previousIds: List<String>)
     suspend fun goLive(eventId: String, talkId: String, roomId: String)
@@ -85,9 +92,11 @@ interface QaBackend {
     suspend fun addOrganizer(eventId: String, email: String)
     suspend fun removeOrganizer(eventId: String, email: String)
     suspend fun importPlan(eventId: String, plan: ImportPlan)
+
     /** The speaker link secret for a talk, created if needed. */
     suspend fun speakerKey(eventId: String, talkId: String): String
     suspend fun exportQuestions(eventId: String): List<ExportRow>
+
     /** Erases everything Attendees generated for the event; returns the number of questions. */
     suspend fun eraseAttendeeData(eventId: String): Int
 }

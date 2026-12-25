@@ -9,24 +9,32 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 private fun q(id: String, votes: Int, minute: Int, status: QuestionStatus = QuestionStatus.OPEN) = Question(
-    id = id, text = id, delivery = Delivery.READ, authorUid = "u", pseudonym = "A B",
-    status = status, votes = votes, createdAtMs = minute * 60_000L,
+    id = id,
+    text = id,
+    delivery = Delivery.READ,
+    authorUid = "u",
+    pseudonym = "A B",
+    status = status,
+    votes = votes,
+    createdAtMs = minute * 60_000L,
 )
 
 class OrderingTest {
     private val list = listOf(q("a", 1, 0), q("b", 5, 1), q("c", 5, 2), q("d", 0, 3))
 
-    @Test fun sortsByVotesThenOldest() =
-        assertEquals(listOf("b", "c", "a", "d"), sortQuestions(list, SortMode.VOTES).map { it.id })
+    @Test fun sortsByVotesThenOldest() = assertEquals(listOf("b", "c", "a", "d"), sortQuestions(list, SortMode.VOTES).map { it.id })
 
-    @Test fun sortsByTime() =
-        assertEquals(listOf("a", "b", "c", "d"), sortQuestions(list, SortMode.TIME).map { it.id })
+    @Test fun sortsByTime() = assertEquals(listOf("a", "b", "c", "d"), sortQuestions(list, SortMode.TIME).map { it.id })
 
     @Test fun buildsLanes() {
         val view = buildQueue(
             listOf(
-                q("a", 1, 0), q("s", 9, 1, QuestionStatus.ONSTAGE), q("f", 2, 2, QuestionStatus.FOLLOWUP),
-                q("h", 0, 3, QuestionStatus.HIDDEN), q("p", 0, 4, QuestionStatus.PENDING), q("x", 0, 5, QuestionStatus.ANSWERED),
+                q("a", 1, 0),
+                q("s", 9, 1, QuestionStatus.ONSTAGE),
+                q("f", 2, 2, QuestionStatus.FOLLOWUP),
+                q("h", 0, 3, QuestionStatus.HIDDEN),
+                q("p", 0, 4, QuestionStatus.PENDING),
+                q("x", 0, 5, QuestionStatus.ANSWERED),
             ),
             SortMode.VOTES,
         )
@@ -43,7 +51,9 @@ class TalkWindowTest {
     private val base = Talk("ABCDE", "t", "s", "r", 0, 1, TalkState.LIVE)
 
     @Test fun liveAcceptsQuestions() = assertTrue(base.acceptsQuestions(10, 5))
+
     @Test fun scheduledDoesNot() = assertFalse(base.copy(state = TalkState.SCHEDULED).acceptsQuestions(10, 5))
+
     @Test fun closedDoesNot() = assertFalse(base.copy(questionsClosed = true).acceptsQuestions(10, 5))
 
     @Test fun endedHonoursGracePeriod() {
@@ -93,6 +103,7 @@ class PseudonymTest {
     }
 
     @Test fun isDeterministicWithSeededRandom() = assertEquals(generatePseudonym(Random(1)), generatePseudonym(Random(1)))
+
     @Test fun keyIsLowercase() = assertEquals("marie curie", pseudonymKey("Marie CURIE"))
 
     @Test fun cleansCustomNames() {

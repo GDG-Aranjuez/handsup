@@ -84,8 +84,12 @@ fun HomeScreen(app: AppModel) {
             MutedText(t("home.tagline"), fontSize = 16)
             AppCard {
                 AppTextField(
-                    slug, { slug = it.lowercase().trim() }, t("home.eventLabel"), placeholder = "fresonfest-2026",
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None), tag = "home-slug",
+                    slug,
+                    { slug = it.lowercase().trim() },
+                    t("home.eventLabel"),
+                    placeholder = "fresonfest-2026",
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
+                    tag = "home-slug",
                 )
                 AppButton(t("home.go"), { app.nav.push(Route.Event(slug)) }, Modifier.fillMaxWidth(), enabled = slug.isNotBlank(), tag = "home-go")
             }
@@ -104,8 +108,11 @@ fun EventScreen(app: AppModel, route: Route.Event) {
     // Auto-open the live talk: the only one, or the one in the room this device chose before.
     LaunchedEffect(st.loaded, st.liveTalks, route.browse) {
         if (redirected || route.browse || !st.loaded || st.liveTalks.isEmpty()) return@LaunchedEffect
-        val target = if (st.liveTalks.size == 1) st.liveTalks[0]
-        else st.liveTalks.firstOrNull { it.roomId == app.rememberedRoom(route.eventId) }
+        val target = if (st.liveTalks.size == 1) {
+            st.liveTalks[0]
+        } else {
+            st.liveTalks.firstOrNull { it.roomId == app.rememberedRoom(route.eventId) }
+        }
         if (target != null) {
             redirected = true
             app.nav.replace(Route.Talk(route.eventId, target.id))
@@ -119,8 +126,14 @@ fun EventScreen(app: AppModel, route: Route.Event) {
 
     PlatformBackHandler(app.nav.canGoBack) { app.nav.pop() }
     Column(Modifier.fillMaxSize()) {
-        ScreenTopBar(st.event?.name ?: "…", onBack = if (app.nav.canGoBack) ({ app.nav.pop() }) else null, actions = { LangToggle(app); Spacer(Modifier.width(8.dp)) })
-        if (!st.loaded) { LoadingBox(); return@Column }
+        ScreenTopBar(st.event?.name ?: "…", onBack = if (app.nav.canGoBack) ({ app.nav.pop() }) else null, actions = {
+            LangToggle(app)
+            Spacer(Modifier.width(8.dp))
+        })
+        if (!st.loaded) {
+            LoadingBox()
+            return@Column
+        }
         if (st.error != null && st.event == null) {
             ContentColumn { Text(t("err.join"), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("event-load-error")) }
             return@Column
@@ -149,8 +162,14 @@ fun EventScreen(app: AppModel, route: Route.Event) {
                     Text(t("event.codeLabel"), color = tokens.muted, fontSize = 14.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         AppTextField(
-                            code, { code = normalizeTalkCode(it); codeError = false }, "ABCDE",
-                            modifier = Modifier.weight(1f), isError = codeError,
+                            code,
+                            {
+                                code = normalizeTalkCode(it)
+                                codeError = false
+                            },
+                            "ABCDE",
+                            modifier = Modifier.weight(1f),
+                            isError = codeError,
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                             tag = "code-input",
                         )
@@ -216,15 +235,29 @@ fun TalkScreen(app: AppModel, route: Route.Talk) {
     var nameDraft by remember { mutableStateOf("") }
     var retry by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(Unit) { while (true) { delay(1000); now = currentTimeMillis() } }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1000)
+            now = currentTimeMillis()
+        }
+    }
 
     LaunchedEffect(eventId, code, retry) {
-        me = null; joinError = false; publicQs = emptyList(); mineQs = emptyList(); myVotes = emptySet()
+        me = null
+        joinError = false
+        publicQs = emptyList()
+        mineQs = emptyList()
+        myVotes = emptySet()
         try {
             val user = app.backend.ensureAnonymous()
             me = app.backend.joinEvent(eventId, user.uid)
             coroutineScope {
-                launch { app.backend.watchQuestions(eventId, code, QuestionScope.PUBLIC, user.uid).catch { listError = true }.collect { publicQs = it; listError = false } }
+                launch {
+                    app.backend.watchQuestions(eventId, code, QuestionScope.PUBLIC, user.uid).catch { listError = true }.collect {
+                        publicQs = it
+                        listError = false
+                    }
+                }
                 launch { app.backend.watchQuestions(eventId, code, QuestionScope.MINE, user.uid).catch { }.collect { mineQs = it } }
                 launch { app.backend.watchMyVotes(eventId, code, user.uid).catch { }.collect { myVotes = it } }
             }
@@ -281,7 +314,13 @@ fun TalkScreen(app: AppModel, route: Route.Talk) {
         val lock = locks.getOrPut(id) { Mutex() }
         scope.launch {
             lock.withLock {
-                try { block() } catch (e: CancellationException) { throw e } catch (e: Throwable) { app.toast(errorText(e)) }
+                try {
+                    block()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    app.toast(errorText(e))
+                }
             }
         }
     }
@@ -295,12 +334,18 @@ fun TalkScreen(app: AppModel, route: Route.Talk) {
     PlatformBackHandler(true) { goBack() }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenTopBar(st.event?.name ?: "…", onBack = ::goBack, actions = { LangToggle(app); Spacer(Modifier.width(8.dp)) })
+        ScreenTopBar(st.event?.name ?: "…", onBack = ::goBack, actions = {
+            LangToggle(app)
+            Spacer(Modifier.width(8.dp))
+        })
         if (st.loaded && st.event != null && talk == null) {
             ContentColumn { AppCard { Text(t("talk.notFound"), fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("talk-not-found")) } }
             return@Column
         }
-        if (talk == null) { LoadingBox(); return@Column }
+        if (talk == null) {
+            LoadingBox()
+            return@Column
+        }
 
         ContentLazyColumn {
             item {
@@ -317,17 +362,20 @@ fun TalkScreen(app: AppModel, route: Route.Talk) {
                     if (talk.speakers.isNotBlank()) MutedText(talk.speakers, fontSize = 16)
                 }
             }
-            if (joinError) item {
-                AppCard {
-                    Text(t("err.join"))
-                    AppButton(t("common.retry"), { retry++ }, kind = ButtonKind.Ghost)
+            if (joinError) {
+                item {
+                    AppCard {
+                        Text(t("err.join"))
+                        AppButton(t("common.retry"), { retry++ }, kind = ButtonKind.Ghost)
+                    }
                 }
             }
             me?.let { m ->
                 item {
                     Row(
                         Modifier.fillMaxWidth().padding(vertical = 2.dp).testTag("pseudonym-bar"),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (editingName) {
                             AppTextField(nameDraft, { nameDraft = it.take(30) }, t("talk.customName"), Modifier.weight(1f), tag = "name-input")
@@ -336,7 +384,9 @@ fun TalkScreen(app: AppModel, route: Route.Talk) {
                                     try {
                                         me = m.copy(pseudonym = app.backend.changePseudonym(eventId, m.uid, nameDraft))
                                         editingName = false
-                                    } catch (e: CancellationException) { throw e } catch (e: Throwable) {
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (e: Throwable) {
                                         app.toast(if (e is BackendError && e.kind == BackendError.Kind.DENIED) t("talk.nameTaken") else errorText(e))
                                     }
                                 }
@@ -348,11 +398,19 @@ fun TalkScreen(app: AppModel, route: Route.Talk) {
                             }
                             ToggleChip(t("talk.reroll"), false, {
                                 scope.launch {
-                                    try { me = m.copy(pseudonym = app.backend.changePseudonym(eventId, m.uid)) }
-                                    catch (e: CancellationException) { throw e } catch (e: Throwable) { app.toast(errorText(e)) }
+                                    try {
+                                        me = m.copy(pseudonym = app.backend.changePseudonym(eventId, m.uid))
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (e: Throwable) {
+                                        app.toast(errorText(e))
+                                    }
                                 }
                             }, icon = AppIcon.Dice, tag = "reroll")
-                            ToggleChip("", false, { nameDraft = m.pseudonym; editingName = true }, icon = AppIcon.Pencil)
+                            ToggleChip("", false, {
+                                nameDraft = m.pseudonym
+                                editingName = true
+                            }, icon = AppIcon.Pencil)
                         }
                     }
                 }
@@ -365,8 +423,13 @@ fun TalkScreen(app: AppModel, route: Route.Talk) {
                         MutedText(t("talk.closed"))
                     } else {
                         AppTextField(
-                            draft, { if (it.length <= MAX_QUESTION_LENGTH) draft = it }, t("talk.placeholder"),
-                            singleLine = false, minLines = 3, enabled = me != null, tag = "question-input",
+                            draft,
+                            { if (it.length <= MAX_QUESTION_LENGTH) draft = it },
+                            t("talk.placeholder"),
+                            singleLine = false,
+                            minLines = 3,
+                            enabled = me != null,
+                            tag = "question-input",
                         )
                         Row(Modifier.fillMaxWidth()) {
                             MutedText(t("delivery.label"), fontSize = 12)
@@ -384,7 +447,10 @@ fun TalkScreen(app: AppModel, route: Route.Talk) {
                                 cooldown > 0 -> t("talk.wait", "n" to cooldown)
                                 else -> t("talk.send")
                             },
-                            ::send, Modifier.fillMaxWidth(), enabled = canSend, tag = "send",
+                            ::send,
+                            Modifier.fillMaxWidth(),
+                            enabled = canSend,
+                            tag = "send",
                         )
                     }
                 }
@@ -395,9 +461,11 @@ fun TalkScreen(app: AppModel, route: Route.Talk) {
                         ToggleChip(t("talk.tabAll") + " · ${publicQs.size}", tab == Tab.ALL, { tab = Tab.ALL }, tag = "tab-all")
                         ToggleChip(t("talk.tabMine") + " · ${mineQs.size}", tab == Tab.MINE, { tab = Tab.MINE }, tag = "tab-mine")
                     }
-                    if (tab == Tab.ALL) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ToggleChip(t("talk.sortVotes"), sortMode == SortMode.VOTES, { sortChoice = SortMode.VOTES }, selectedColor = tokens.brand)
-                        ToggleChip(t("talk.sortTime"), sortMode == SortMode.TIME, { sortChoice = SortMode.TIME }, selectedColor = tokens.brand)
+                    if (tab == Tab.ALL) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            ToggleChip(t("talk.sortVotes"), sortMode == SortMode.VOTES, { sortChoice = SortMode.VOTES }, selectedColor = tokens.brand)
+                            ToggleChip(t("talk.sortTime"), sortMode == SortMode.TIME, { sortChoice = SortMode.TIME }, selectedColor = tokens.brand)
+                        }
                     }
                 }
             }
@@ -407,7 +475,11 @@ fun TalkScreen(app: AppModel, route: Route.Talk) {
                 val lanes = queue.onStage + queue.open
                 items(lanes, key = { it.id }) { q ->
                     AttendeeQuestionCard(
-                        q, mine = q.id in mineIds, voted = q.id in myVotes, canVote = canVote(q), showStatus = false,
+                        q,
+                        mine = q.id in mineIds,
+                        voted = q.id in myVotes,
+                        canVote = canVote(q),
+                        showStatus = false,
                         onVote = { me?.let { m -> guarded(q.id) { if (q.id in myVotes) app.backend.unvote(eventId, code, q.id, m.uid) else app.backend.vote(eventId, code, q.id, m.uid) } } },
                         onWithdraw = { guarded(q.id) { app.backend.withdrawQuestion(eventId, code, q.id) } },
                         onEdit = { text, d -> guarded(q.id) { app.backend.editQuestion(eventId, code, q.id, text, d) } },
@@ -419,16 +491,25 @@ fun TalkScreen(app: AppModel, route: Route.Talk) {
                     item { SectionTitle(t("talk.answeredSection", "n" to rest.size)) }
                     items(rest, key = { "r-${it.id}" }) { q ->
                         AttendeeQuestionCard(
-                            q, mine = q.id in mineIds, voted = q.id in myVotes, canVote = canVote(q), showStatus = false,
+                            q,
+                            mine = q.id in mineIds,
+                            voted = q.id in myVotes,
+                            canVote = canVote(q),
+                            showStatus = false,
                             onVote = { me?.let { m -> guarded(q.id) { if (q.id in myVotes) app.backend.unvote(eventId, code, q.id, m.uid) else app.backend.vote(eventId, code, q.id, m.uid) } } },
-                            onWithdraw = {}, onEdit = { _, _ -> },
+                            onWithdraw = {},
+                            onEdit = { _, _ -> },
                         )
                     }
                 }
             } else {
                 items(mineSorted, key = { "m-${it.id}" }) { q ->
                     AttendeeQuestionCard(
-                        q, mine = true, voted = q.id in myVotes, canVote = canVote(q), showStatus = true,
+                        q,
+                        mine = true,
+                        voted = q.id in myVotes,
+                        canVote = canVote(q),
+                        showStatus = true,
                         onVote = { me?.let { m -> guarded(q.id) { if (q.id in myVotes) app.backend.unvote(eventId, code, q.id, m.uid) else app.backend.vote(eventId, code, q.id, m.uid) } } },
                         onWithdraw = { guarded(q.id) { app.backend.withdrawQuestion(eventId, code, q.id) } },
                         onEdit = { text, d -> guarded(q.id) { app.backend.editQuestion(eventId, code, q.id, text, d) } },
@@ -545,9 +626,15 @@ private fun AttendeeQuestionCard(
                         )
                     }
                 }
-                if (editable && !editing) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ToggleChip(t("common.edit"), false, { text = q.text; delivery = q.delivery; editing = true }, icon = AppIcon.Pencil, tag = "q-edit")
-                    ToggleChip(t("talk.withdraw"), false, onWithdraw, icon = AppIcon.X, tag = "q-withdraw")
+                if (editable && !editing) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ToggleChip(t("common.edit"), false, {
+                            text = q.text
+                            delivery = q.delivery
+                            editing = true
+                        }, icon = AppIcon.Pencil, tag = "q-edit")
+                        ToggleChip(t("talk.withdraw"), false, onWithdraw, icon = AppIcon.X, tag = "q-withdraw")
+                    }
                 }
             }
             if (q.status in QuestionStatus.visible) {

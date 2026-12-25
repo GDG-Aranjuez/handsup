@@ -99,12 +99,21 @@ internal data class AttendeeWire(val pseudonym: String, val lastQuestionAt: Time
 internal data class AttendeeRead(val pseudonym: String = "", val qCount: Int = 0)
 
 @Serializable internal data class ClaimWire(val uid: String, val name: String)
+
 @Serializable internal data class VoteWire(val uid: String, val q: String)
+
 @Serializable internal data class VoteRead(val uid: String = "", val q: String = "")
+
 @Serializable internal data class PrefWire(val pseudonym: String)
+
 @Serializable internal data class PrefRead(val pseudonym: String? = null)
+
 @Serializable internal data class SpeakerKeyWire(val eventId: String, val talkId: String)
+
 @Serializable internal data class SecretWire(val speakerKey: String)
+
 @Serializable internal data class SecretRead(val speakerKey: String = "")
+
 @Serializable internal data class OrganizerWire(val addedAt: BaseTimestamp)
+
 @Serializable internal data class ExportTalkRead(val title: String = "")

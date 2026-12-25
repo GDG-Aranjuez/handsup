@@ -1,9 +1,23 @@
-import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.licensee)
+}
+
+licensee {
+    allow("Apache-2.0")
+    allow("MIT")
+    allow("BSD-3-Clause")
+    // Google's SDK terms, and two MIT licences published under their own URLs
+    allowUrl("https://developer.android.com/studio/terms.html")
+    allowUrl("https://developer.android.com/guide/playcore/license")
+    allowUrl("https://developer.android.com/google/play/integrity/overview#tos")
+    allowUrl("https://golang.org/LICENSE")
+    allowUrl("https://rafaellins.mit-license.org/2021/")
+    allowUrl("https://spdx.org/licenses/MIT.txt")
 }
 
 // Build-time configuration, all optional (defaults target the production Firebase project):
@@ -40,6 +54,12 @@ android {
     }
 
     buildFeatures { buildConfig = true }
+
+    lint {
+        abortOnError = true
+        checkDependencies = true
+        baseline = file("lint-baseline.xml")
+    }
 
     signingConfigs {
         if (keystoreProps.isNotEmpty()) {

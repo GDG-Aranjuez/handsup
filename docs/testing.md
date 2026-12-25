@@ -6,6 +6,7 @@
 | Web domain + i18n | `cd web && pnpm test` | ordering, codes, pseudonyms, branding contrast, import, CSV, both languages have every key |
 | Web types | `cd web && pnpm check` | `svelte-check`, strict |
 | Web end to end | `cd web && pnpm test:e2e` | attendee, organizer, stage, speaker and setup flows on a mobile viewport; needs the emulators and a seed (below) |
+| Kotlin format and analysis | `cd mobile && ./gradlew spotlessCheck detekt :androidApp:lintDebug :androidApp:licensee` | ktlint, detekt with Compose rules, Android lint, dependency licences (`spotlessApply` fixes formatting; coverage: `koverXmlReport`) |
 | Kotlin | `cd mobile && ./gradlew :domain:jvmTest :domain:iosSimulatorArm64Test` | the same domain behaviour on JVM and iOS |
 
 Local emulators for e2e and manual testing:

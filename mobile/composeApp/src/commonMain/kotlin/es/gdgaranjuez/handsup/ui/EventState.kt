@@ -23,6 +23,7 @@ class EventState(val eventId: String) {
     var rooms by mutableStateOf<List<Room>>(emptyList())
     var talks by mutableStateOf<List<Talk>>(emptyList())
     var loaded by mutableStateOf(false)
+
     /** null until the gate ran; false when the signed-in user is not allowed to see this event. */
     var allowed by mutableStateOf<Boolean?>(null)
     var error by mutableStateOf<String?>(null)
@@ -49,11 +50,27 @@ fun rememberEventState(app: AppModel, eventId: String, gate: suspend () -> Boole
             }
             coroutineScope {
                 launch {
-                    app.backend.watchEvent(eventId).catch { state.error = it.message; state.loaded = true }
-                        .collect { state.event = it; state.loaded = true }
+                    app.backend.watchEvent(eventId).catch {
+                        state.error = it.message
+                        state.loaded = true
+                    }
+                        .collect {
+                            state.event = it
+                            state.loaded = true
+                        }
                 }
-                launch { app.backend.watchRooms(eventId).catch { state.error = it.message; state.loaded = true }.collect { state.rooms = it } }
-                launch { app.backend.watchTalks(eventId).catch { state.error = it.message; state.loaded = true }.collect { state.talks = it } }
+                launch {
+                    app.backend.watchRooms(eventId).catch {
+                        state.error = it.message
+                        state.loaded = true
+                    }.collect { state.rooms = it }
+                }
+                launch {
+                    app.backend.watchTalks(eventId).catch {
+                        state.error = it.message
+                        state.loaded = true
+                    }.collect { state.talks = it }
+                }
             }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
