@@ -13,8 +13,10 @@ Export the CSV (Setup → Data) first if the organizers want a record.
 
 ```sh
 gcloud auth application-default login   # as a project owner
+gcloud auth application-default set-quota-project handsup-5f58e   # Auth calls need it with a user login
 cd firebase && pnpm install
 node purge.mjs --project handsup-5f58e            # dry run: prints counts
+node purge.mjs --project handsup-5f58e --as-of 2027-01-23   # preview what will be due then
 node purge.mjs --project handsup-5f58e --apply    # deletes
 ```
 

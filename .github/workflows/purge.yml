@@ -11,6 +11,9 @@ on:
         description: Delete (leave off for a dry run)
         type: boolean
         default: false
+      as_of:
+        description: Preview a later date (YYYY-MM-DD, dry run only)
+        type: string
 
 permissions:
   contents: read
@@ -68,6 +71,9 @@ jobs:
         working-directory: firebase
         env:
           APPLY: ${{ (github.event_name == 'schedule' && vars.PURGE_APPLY == 'true') || inputs.apply == true }}
+          AS_OF: ${{ inputs.as_of }}
         run: |
-          if [ "$APPLY" = "true" ]; then flag=--apply; else flag=; fi
-          node purge.mjs --project handsup-5f58e $flag
+          args=(--project handsup-5f58e)
+          if [ "$APPLY" = "true" ]; then args+=(--apply); fi
+          if [ -n "$AS_OF" ]; then args+=(--as-of "$AS_OF"); fi
+          node purge.mjs "${args[@]}"

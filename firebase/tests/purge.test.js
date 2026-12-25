@@ -2,7 +2,7 @@ import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { Timestamp, getFirestore } from 'firebase-admin/firestore';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { purge } from '../purge.mjs';
+import { previewDate, purge } from '../purge.mjs';
 
 const PROJECT = 'handsup-purge';
 let app, db, auth;
@@ -57,6 +57,12 @@ beforeEach(async () => {
 const run = (over = {}) => purge({ db, auth, now: DUE, apply: true, ...over });
 
 describe('retention purge', () => {
+  it('only previews a later date, never deletes with it', () => {
+    expect(previewDate('2027-01-23', false)).toEqual(new Date('2027-01-23T00:00:00Z'));
+    expect(() => previewDate('2027-01-23', true)).toThrow(/preview/);
+    expect(() => previewDate('soon', false)).toThrow(/YYYY-MM-DD/);
+  });
+
   it('does nothing before the Retention period ends', async () => {
     const report = await run({ now: new Date(DUE.getTime() - 1) });
     expect(report.documents).toBe(0);

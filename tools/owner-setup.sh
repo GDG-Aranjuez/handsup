@@ -250,30 +250,39 @@ if confirm "Run this stage?"; then
     cloudresourcemanager.googleapis.com serviceusage.googleapis.com --project "$PROJECT"
   gcloud iam workload-identity-pools describe "$POOL" --location global --project "$PROJECT" >/dev/null 2>&1 ||
     gcloud iam workload-identity-pools create "$POOL" --location global --project "$PROJECT"
+  # Only claims that every job's token has: a mapping over a missing claim fails the whole exchange.
+  verb=create-oidc
   gcloud iam workload-identity-pools providers describe handsup --workload-identity-pool "$POOL" \
-    --location global --project "$PROJECT" >/dev/null 2>&1 ||
-    gcloud iam workload-identity-pools providers create-oidc handsup --workload-identity-pool "$POOL" \
-      --location global --project "$PROJECT" --issuer-uri https://token.actions.githubusercontent.com \
-      --attribute-mapping "google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.environment=assertion.environment" \
-      --attribute-condition "assertion.repository=='$REPO' && assertion.ref=='refs/heads/main'"
+    --location global --project "$PROJECT" >/dev/null 2>&1 && verb=update-oidc
+  gcloud iam workload-identity-pools providers "$verb" handsup --workload-identity-pool "$POOL" \
+    --location global --project "$PROJECT" --issuer-uri https://token.actions.githubusercontent.com \
+    --attribute-mapping "google.subject=assertion.sub,attribute.workflow=assertion.workflow_ref" \
+    --attribute-condition "assertion.repository=='$REPO' && assertion.ref=='refs/heads/main'"
   service_account handsup-purge "handsup retention purge" roles/datastore.user roles/firebaseauth.admin
   service_account handsup-deploy "handsup rules deploy" roles/firebaserules.admin roles/datastore.indexAdmin \
     roles/serviceusage.serviceUsageConsumer roles/firebase.viewer
-  let_github_use handsup-purge "attribute.repository/$REPO"
-  let_github_use handsup-deploy "attribute.environment/production"
+  # Each account only answers to its own workflow file on main.
+  let_github_use handsup-purge "attribute.workflow/$REPO/.github/workflows/purge.yml@refs/heads/main"
+  let_github_use handsup-deploy "attribute.workflow/$REPO/.github/workflows/deploy-firebase.yml@refs/heads/main"
   set_var GCP_WIF_PROVIDER "$(gcloud iam workload-identity-pools providers describe handsup \
     --workload-identity-pool "$POOL" --location global --project "$PROJECT" --format='value(name)')"
   set_var GCP_PURGE_SERVICE_ACCOUNT "handsup-purge@$PROJECT.iam.gserviceaccount.com"
   set_var GCP_DEPLOY_SERVICE_ACCOUNT "handsup-deploy@$PROJECT.iam.gserviceaccount.com"
+  if confirm "Deploy the Firestore rules from CI now? (approve it in the Actions tab)"; then
+    gh workflow run deploy-firebase.yml
+    open_url "https://github.com/$REPO/actions/workflows/deploy-firebase.yml"
+    pause "Press Enter once that run is green"
+  fi
 fi
 
 stage "Retention purge: dry run, then arm"
 say "The dry run only counts. Arming lets the daily run delete what is due."
 warn "Deletion is permanent. Export the questions CSV first if the organizers want them (Setup → Data)."
 if confirm "Start a dry run now?"; then
-  gh workflow run purge.yml -f apply=false
+  # Preview the day after the FresON Fest 2026 data falls due, so there is something to review.
+  gh workflow run purge.yml -f apply=false -f as_of=2027-01-23
   step "Wait for the run to finish, open it, and read the counts in the 'Purge' step."
-  note "Before the due date it reports nothing to erase for FresON Fest; that is expected."
+  note "It shows what will be erased from 2027-01-22: documents, anonymous accounts, events."
   open_url "https://github.com/$REPO/actions/workflows/purge.yml"
   pause "Press Enter once you have read them"
   if confirm "The run was green and the counts look right: let scheduled runs DELETE?"; then

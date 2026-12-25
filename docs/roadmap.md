@@ -8,7 +8,7 @@ FresON Fest 2026 (2026-10-24) was the first Event. This is the work that turns t
 | --- | --- |
 | Plan | Stay on Firebase Spark, no Cloud Functions ([ADR 0002](adr/0002-no-cloud-functions-rules-enforced-invariants.md)) |
 | Retention | A scheduled GitHub Action erases Attendee data 90 days after an Event ends (TTL policies need billing). It runs daily |
-| Crash reporting | Sentry on web and mobile, no personal data, Question text scrubbed, off without a DSN |
+| Crash reporting | Sentry on web and mobile, no personal data, off without a DSN. Web scrubs speaker keys and e-mails; the apps report native crashes only for now |
 | Branching | Trunk-based; a `vX.Y.Z` tag releases |
 | Stores | Public Google Play and App Store releases through fastlane |
 | CI | Own workflows; adopt the shared kmp-template action once it has a public, tagged release |
