@@ -100,7 +100,15 @@ private fun AdminLogin(app: AppModel) {
     fun run(block: suspend () -> Unit) {
         busy = true
         app.scope.launch {
-            try { block() } catch (e: CancellationException) { throw e } catch (e: Throwable) { app.toast(t("admin.signInFailed")) } finally { busy = false }
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                app.toast(t("admin.signInFailed"))
+            } finally {
+                busy = false
+            }
         }
     }
 
@@ -118,9 +126,12 @@ private fun AdminLogin(app: AppModel) {
         AppCard {
             AppTextField(email, { email = it }, t("admin.email"), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), tag = "email")
             AppTextField(
-                password, { password = it }, t("admin.password"),
+                password,
+                { password = it },
+                t("admin.password"),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                visualTransformation = PasswordVisualTransformation(), tag = "password",
+                visualTransformation = PasswordVisualTransformation(),
+                tag = "password",
             )
             AppButton(t("admin.signIn"), { run { app.backend.signInEmail(email, password) } }, Modifier.fillMaxWidth(), enabled = !busy && email.isNotBlank() && password.length >= 6, tag = "email-signin")
             AppButton(t("admin.register"), {
@@ -156,7 +167,11 @@ private fun AdminEvents(app: AppModel, user: AuthUser) {
         try {
             superadmin = app.backend.isSuperadmin()
             events = app.backend.listEvents().filter { app.backend.isOrganizer(it.id) }
-        } catch (e: CancellationException) { throw e } catch (e: Throwable) { app.toast(t("err.generic")) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            app.toast(t("err.generic"))
+        }
         loaded = true
     }
     val slugOk = Regex("^[a-z0-9-]{3,40}$").matches(slug)
@@ -172,21 +187,27 @@ private fun AdminEvents(app: AppModel, user: AuthUser) {
                 MutedText(e.id)
             }
         }
-        if (superadmin) item {
-            AppCard(Modifier.testTag("create-event")) {
-                Text(t("admin.createEvent"), fontWeight = FontWeight.SemiBold)
-                AppTextField(name, { name = it }, t("admin.eventName"), tag = "event-name")
-                AppTextField(
-                    slug, { slug = it.lowercase().trim() }, t("admin.eventSlug"), placeholder = "fresonfest-2027",
-                    isError = slug.isNotEmpty() && !slugOk, tag = "event-slug",
-                )
-                if (slug.isNotEmpty() && !slugOk) Text(t("admin.slugHelp"), color = tokens.danger, fontSize = 12.sp)
-                AppButton(t("admin.create"), {
-                    app.launchGuarded {
-                        app.backend.createEvent(EventDoc(slug, name.trim(), Branding(), EventSettings()))
-                        app.nav.push(Route.AdminSetup(slug))
-                    }
-                }, Modifier.fillMaxWidth(), enabled = slugOk && name.isNotBlank(), tag = "create-event-go")
+        if (superadmin) {
+            item {
+                AppCard(Modifier.testTag("create-event")) {
+                    Text(t("admin.createEvent"), fontWeight = FontWeight.SemiBold)
+                    AppTextField(name, { name = it }, t("admin.eventName"), tag = "event-name")
+                    AppTextField(
+                        slug,
+                        { slug = it.lowercase().trim() },
+                        t("admin.eventSlug"),
+                        placeholder = "fresonfest-2027",
+                        isError = slug.isNotEmpty() && !slugOk,
+                        tag = "event-slug",
+                    )
+                    if (slug.isNotEmpty() && !slugOk) Text(t("admin.slugHelp"), color = tokens.danger, fontSize = 12.sp)
+                    AppButton(t("admin.create"), {
+                        app.launchGuarded {
+                            app.backend.createEvent(EventDoc(slug, name.trim(), Branding(), EventSettings()))
+                            app.nav.push(Route.AdminSetup(slug))
+                        }
+                    }, Modifier.fillMaxWidth(), enabled = slugOk && name.isNotBlank(), tag = "create-event-go")
+                }
             }
         }
     }
@@ -208,7 +229,10 @@ fun AdminEventScreen(app: AppModel, route: Route.AdminEvent) {
             ContentColumn { AppCard { Text(t("admin.noAccess"), modifier = Modifier.testTag("no-access")) } }
             return@Column
         }
-        if (st.allowed == null) { LoadingBox(); return@Column }
+        if (st.allowed == null) {
+            LoadingBox()
+            return@Column
+        }
 
         ContentLazyColumn {
             item {
@@ -222,10 +246,12 @@ fun AdminEventScreen(app: AppModel, route: Route.AdminEvent) {
                     if (qrFor == "event") QrView(app.joinUrl(eventId), size = 220.dp)
                 }
             }
-            if (st.loaded && st.talks.isEmpty()) item {
-                AppCard {
-                    MutedText(t("admin.noTalks"))
-                    AppButton(t("admin.goSetup"), { app.nav.push(Route.AdminSetup(eventId)) })
+            if (st.loaded && st.talks.isEmpty()) {
+                item {
+                    AppCard {
+                        MutedText(t("admin.noTalks"))
+                        AppButton(t("admin.goSetup"), { app.nav.push(Route.AdminSetup(eventId)) })
+                    }
                 }
             }
             for (room in st.rooms) {
@@ -261,7 +287,11 @@ private fun AdminTalkCard(app: AppModel, st: EventState, tk: Talk, qrFor: String
             Pill(tk.id, PillTone.Neutral)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (live) Pill("● " + t("talk.state.live"), PillTone.Live) else if (tk.state == TalkState.ENDED) Pill(t("talk.state.ended"))
+            if (live) {
+                Pill("● " + t("talk.state.live"), PillTone.Live)
+            } else if (tk.state == TalkState.ENDED) {
+                Pill(t("talk.state.ended"))
+            }
             if (tk.questionsClosed) Pill(t("admin.questionsClosed"), PillTone.Warn)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().horizontalScrollRow()) {
@@ -277,7 +307,8 @@ private fun AdminTalkCard(app: AppModel, st: EventState, tk: Talk, qrFor: String
                 AppButton(
                     if (tk.questionsClosed) t("admin.reopenQuestions") else t("admin.closeQuestions"),
                     { app.launchGuarded { app.backend.setQuestionsClosed(eventId, tk.id, !tk.questionsClosed) } },
-                    kind = ButtonKind.Ghost, icon = if (tk.questionsClosed) AppIcon.Unlock else AppIcon.Lock,
+                    kind = ButtonKind.Ghost,
+                    icon = if (tk.questionsClosed) AppIcon.Unlock else AppIcon.Lock,
                 )
             }
             AppButton("QR", { setQr(if (qrFor == tk.id) null else tk.id) }, kind = ButtonKind.Ghost)
@@ -322,46 +353,71 @@ fun AdminQueueScreen(app: AppModel, route: Route.AdminQueue) {
     val queue = remember(filtered, sortMode) { buildQueue(filtered, sortMode) }
     val lanes = if (queue.pending.isNotEmpty() || st.event?.settings?.preApproval == true) Lane.entries else Lane.entries.filter { it != Lane.PENDING }
     val shown = when (lane) {
-        Lane.OPEN -> queue.open; Lane.PENDING -> queue.pending; Lane.FOLLOWUP -> queue.followup
-        Lane.ANSWERED -> queue.answered; Lane.HIDDEN -> queue.hidden
+        Lane.OPEN -> queue.open
+        Lane.PENDING -> queue.pending
+        Lane.FOLLOWUP -> queue.followup
+        Lane.ANSWERED -> queue.answered
+        Lane.HIDDEN -> queue.hidden
     }
     fun count(l: Lane) = when (l) {
-        Lane.OPEN -> queue.open.size; Lane.PENDING -> queue.pending.size; Lane.FOLLOWUP -> queue.followup.size
-        Lane.ANSWERED -> queue.answered.size; Lane.HIDDEN -> queue.hidden.size
+        Lane.OPEN -> queue.open.size
+        Lane.PENDING -> queue.pending.size
+        Lane.FOLLOWUP -> queue.followup.size
+        Lane.ANSWERED -> queue.answered.size
+        Lane.HIDDEN -> queue.hidden.size
     }
 
     fun act(block: suspend () -> Unit) {
         busy = true
         scope.launch {
-            try { block() } catch (e: CancellationException) { throw e } catch (e: Throwable) { app.toast(t("err.denied")) } finally { busy = false }
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                app.toast(t("err.denied"))
+            } finally {
+                busy = false
+            }
         }
     }
     fun setStatus(q: Question, s: QuestionStatus) = act { app.backend.setQuestionStatus(eventId, code, q.id, s) }
 
     Column(Modifier.fillMaxSize()) {
         ScreenTopBar(talk?.title ?: code, onBack = { app.nav.pop() })
-        if (st.allowed == false) { ContentColumn { AppCard { Text(t("admin.noAccess")) } }; return@Column }
+        if (st.allowed == false) {
+            ContentColumn { AppCard { Text(t("admin.noAccess")) } }
+            return@Column
+        }
         ContentLazyColumn {
-            if (talk != null) item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (talk.state == TalkState.LIVE) Pill("● " + t("talk.state.live"), PillTone.Live) else if (talk.state == TalkState.ENDED) Pill(t("talk.state.ended"))
-                        MutedText(talk.speakers)
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScrollRow()) {
-                        if (talk.state != TalkState.LIVE) {
-                            AppButton(t("admin.goLive"), { act { app.backend.goLive(eventId, code, talk.roomId) } }, enabled = !busy, icon = AppIcon.Play)
-                        } else {
-                            AppButton(t("admin.endTalk"), { act { app.backend.endTalk(eventId, code, talk.roomId) } }, kind = ButtonKind.Ghost, enabled = !busy, icon = AppIcon.Square)
+            if (talk != null) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (talk.state == TalkState.LIVE) {
+                                Pill("● " + t("talk.state.live"), PillTone.Live)
+                            } else if (talk.state == TalkState.ENDED) {
+                                Pill(t("talk.state.ended"))
+                            }
+                            MutedText(talk.speakers)
                         }
-                        if (talk.state != TalkState.SCHEDULED) {
-                            AppButton(
-                                if (talk.questionsClosed) t("admin.reopenQuestions") else t("admin.closeQuestions"),
-                                { act { app.backend.setQuestionsClosed(eventId, code, !talk.questionsClosed) } },
-                                kind = ButtonKind.Ghost, enabled = !busy, icon = if (talk.questionsClosed) AppIcon.Unlock else AppIcon.Lock,
-                            )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScrollRow()) {
+                            if (talk.state != TalkState.LIVE) {
+                                AppButton(t("admin.goLive"), { act { app.backend.goLive(eventId, code, talk.roomId) } }, enabled = !busy, icon = AppIcon.Play)
+                            } else {
+                                AppButton(t("admin.endTalk"), { act { app.backend.endTalk(eventId, code, talk.roomId) } }, kind = ButtonKind.Ghost, enabled = !busy, icon = AppIcon.Square)
+                            }
+                            if (talk.state != TalkState.SCHEDULED) {
+                                AppButton(
+                                    if (talk.questionsClosed) t("admin.reopenQuestions") else t("admin.closeQuestions"),
+                                    { act { app.backend.setQuestionsClosed(eventId, code, !talk.questionsClosed) } },
+                                    kind = ButtonKind.Ghost,
+                                    enabled = !busy,
+                                    icon = if (talk.questionsClosed) AppIcon.Unlock else AppIcon.Lock,
+                                )
+                            }
+                            AppButton(t("admin.stage"), { app.services.openUrl(app.stageUrl(eventId, talk.roomId)) }, kind = ButtonKind.Ghost, icon = AppIcon.Monitor)
                         }
-                        AppButton(t("admin.stage"), { app.services.openUrl(app.stageUrl(eventId, talk.roomId)) }, kind = ButtonKind.Ghost, icon = AppIcon.Monitor)
                     }
                 }
             }
@@ -395,14 +451,17 @@ fun AdminQueueScreen(app: AppModel, route: Route.AdminQueue) {
                             AppButton(t("admin.followup"), { setStatus(q, QuestionStatus.FOLLOWUP) }, kind = ButtonKind.Ghost, enabled = !busy, icon = AppIcon.Message, tag = "act-followup")
                             AppButton(t("admin.hide"), { setStatus(q, QuestionStatus.HIDDEN) }, kind = ButtonKind.Danger, enabled = !busy, icon = AppIcon.EyeOff, tag = "act-hide")
                         }
+
                         Lane.PENDING -> {
                             AppButton(t("admin.approve"), { setStatus(q, QuestionStatus.OPEN) }, enabled = !busy, icon = AppIcon.Check, tag = "act-approve")
                             AppButton(t("admin.hide"), { setStatus(q, QuestionStatus.HIDDEN) }, kind = ButtonKind.Danger, enabled = !busy, icon = AppIcon.EyeOff)
                         }
+
                         Lane.FOLLOWUP, Lane.ANSWERED -> {
                             AppButton(t("admin.backToQueue"), { setStatus(q, QuestionStatus.OPEN) }, kind = ButtonKind.Ghost, enabled = !busy)
                             if (lane == Lane.FOLLOWUP) AppButton(t("admin.markAnswered"), { setStatus(q, QuestionStatus.ANSWERED) }, kind = ButtonKind.Ghost, enabled = !busy, icon = AppIcon.Check)
                         }
+
                         Lane.HIDDEN -> AppButton(t("admin.restore"), { setStatus(q, QuestionStatus.OPEN) }, kind = ButtonKind.Ghost, enabled = !busy)
                     }
                 }

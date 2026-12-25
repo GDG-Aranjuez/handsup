@@ -19,12 +19,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -113,18 +113,29 @@ fun AppButton(
     val base = modifier.heightIn(min = 44.dp).then(if (tag != null) Modifier.testTag(tag) else Modifier)
     when (kind) {
         ButtonKind.Primary -> Button(
-            onClick, base, enabled, shape = shape,
+            onClick,
+            base,
+            enabled,
+            shape = shape,
             colors = ButtonDefaults.buttonColors(containerColor = tk.brand, contentColor = tk.onBrand),
             content = content,
         )
+
         ButtonKind.Ghost -> OutlinedButton(
-            onClick, base, enabled, shape = shape,
+            onClick,
+            base,
+            enabled,
+            shape = shape,
             border = BorderStroke(1.dp, tk.line),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
             content = content,
         )
+
         ButtonKind.Danger -> OutlinedButton(
-            onClick, base, enabled, shape = shape,
+            onClick,
+            base,
+            enabled,
+            shape = shape,
             border = BorderStroke(1.dp, tk.line),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = tk.danger),
             content = content,
@@ -222,23 +233,23 @@ fun DeliveryBadge(delivery: Delivery, modifier: Modifier = Modifier) {
 fun ScreenTopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
     // same max width as the content below, so tablets line the bar up with the column
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-    Box(Modifier.widthIn(max = 672.dp).fillMaxWidth()) {
-    TopAppBar(
-        title = { Text(title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        navigationIcon = {
-            if (onBack != null) {
-                Box(Modifier.size(48.dp).clickable(onClick = onBack).testTag("back"), contentAlignment = Alignment.Center) {
-                    AppIconView(AppIcon.Back, size = 22.dp, tint = MaterialTheme.colorScheme.onSurface)
-                }
-            }
-        },
-        actions = actions,
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    )
-    }
+        Box(Modifier.widthIn(max = 672.dp).fillMaxWidth()) {
+            TopAppBar(
+                title = { Text(title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                navigationIcon = {
+                    if (onBack != null) {
+                        Box(Modifier.size(48.dp).clickable(onClick = onBack).testTag("back"), contentAlignment = Alignment.Center) {
+                            AppIconView(AppIcon.Back, size = 22.dp, tint = MaterialTheme.colorScheme.onSurface)
+                        }
+                    }
+                },
+                actions = actions,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            )
+        }
     }
 }
 
@@ -297,8 +308,10 @@ fun QrView(value: String, modifier: Modifier = Modifier, size: Dp = 200.dp) {
             Canvas(Modifier.fillMaxSize()) {
                 val n = matrix.size
                 val cell = this.size.width / n
-                for (r in 0 until n) for (c in 0 until matrix[r].size) {
-                    if (matrix[r][c]) drawRect(Color(0xFF14141A), Offset(c * cell, r * cell), Size(cell + 0.5f, cell + 0.5f))
+                for (r in 0 until n) {
+                    for (c in 0 until matrix[r].size) {
+                        if (matrix[r][c]) drawRect(Color(0xFF14141A), Offset(c * cell, r * cell), Size(cell + 0.5f, cell + 0.5f))
+                    }
                 }
             }
         }

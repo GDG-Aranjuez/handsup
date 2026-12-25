@@ -14,6 +14,7 @@ indent_size = 4
 # Composables are PascalCase
 ktlint_function_naming_ignore_when_annotated_with = Composable
 ktlint_standard_filename = disabled
+ktlint_standard_max-line-length = disabled
 
 [*.md]
 trim_trailing_whitespace = false

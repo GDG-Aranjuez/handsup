@@ -19,13 +19,11 @@ private val LAST = listOf(
 val PSEUDONYM_COMBINATIONS: Int = FIRST.size * LAST.size
 
 /** A random "First Last" mixing famous science and technology names, e.g. "Marie Einstein". */
-fun generatePseudonym(random: Random = Random.Default): String =
-    "${FIRST[random.nextInt(FIRST.size)]} ${LAST[random.nextInt(LAST.size)]}"
+fun generatePseudonym(random: Random = Random.Default): String = "${FIRST[random.nextInt(FIRST.size)]} ${LAST[random.nextInt(LAST.size)]}"
 
 /** Uniqueness key inside an Event. Must match the rules (`name.lower()`). */
 fun pseudonymKey(name: String): String = name.lowercase()
 
-fun cleanPseudonym(input: String): String =
-    input.replace(Regex("[/\\n\\r\\t]+"), " ").replace(Regex("\\s+"), " ").trim().take(30)
+fun cleanPseudonym(input: String): String = input.replace(Regex("[/\\n\\r\\t]+"), " ").replace(Regex("\\s+"), " ").trim().take(30)
 
 fun isValidPseudonym(name: String): Boolean = name.length in 2..30 && '/' !in name

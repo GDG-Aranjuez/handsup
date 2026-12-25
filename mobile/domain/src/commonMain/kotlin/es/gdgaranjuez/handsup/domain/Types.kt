@@ -3,7 +3,8 @@ package es.gdgaranjuez.handsup.domain
 /** How an attendee wants a question handled: take the mic, or have the host read it. */
 enum class Delivery(val wire: String) {
     SPEAK("speak"),
-    READ("read");
+    READ("read"),
+    ;
 
     companion object {
         fun fromWire(value: String?): Delivery = entries.firstOrNull { it.wire == value } ?: READ
@@ -17,10 +18,12 @@ enum class QuestionStatus(val wire: String) {
     ANSWERED("answered"),
     FOLLOWUP("followup"),
     HIDDEN("hidden"),
-    WITHDRAWN("withdrawn");
+    WITHDRAWN("withdrawn"),
+    ;
 
     companion object {
         fun fromWire(value: String?): QuestionStatus = entries.firstOrNull { it.wire == value } ?: OPEN
+
         /** What other attendees may see (matches the Firestore rules). */
         val visible: List<QuestionStatus> = listOf(OPEN, ONSTAGE, ANSWERED, FOLLOWUP)
     }
@@ -29,7 +32,8 @@ enum class QuestionStatus(val wire: String) {
 enum class TalkState(val wire: String) {
     SCHEDULED("scheduled"),
     LIVE("live"),
-    ENDED("ended");
+    ENDED("ended"),
+    ;
 
     companion object {
         fun fromWire(value: String?): TalkState = entries.firstOrNull { it.wire == value } ?: SCHEDULED
@@ -38,7 +42,8 @@ enum class TalkState(val wire: String) {
 
 enum class SortMode(val wire: String) {
     VOTES("votes"),
-    TIME("time");
+    TIME("time"),
+    ;
 
     companion object {
         fun fromWire(value: String?): SortMode = entries.firstOrNull { it.wire == value } ?: VOTES

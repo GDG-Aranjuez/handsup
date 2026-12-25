@@ -1,15 +1,15 @@
 package es.gdgaranjuez.handsup.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -40,6 +40,7 @@ import es.gdgaranjuez.handsup.domain.ImportPlan
 import es.gdgaranjuez.handsup.domain.Room
 import es.gdgaranjuez.handsup.domain.SortMode
 import es.gdgaranjuez.handsup.domain.Talk
+import es.gdgaranjuez.handsup.domain.TalkState
 import es.gdgaranjuez.handsup.domain.contrast
 import es.gdgaranjuez.handsup.domain.isHexColor
 import es.gdgaranjuez.handsup.domain.isValidTalkCode
@@ -50,13 +51,16 @@ import es.gdgaranjuez.handsup.domain.toCsv
 import es.gdgaranjuez.handsup.domain.uniqueTalkCode
 import es.gdgaranjuez.handsup.i18n.t
 import kotlinx.coroutines.CancellationException
-import es.gdgaranjuez.handsup.domain.TalkState
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
 private enum class SetupTab(val key: String) {
-    ROOMS("setup.tab.rooms"), TALKS("setup.tab.talks"), BRANDING("setup.tab.branding"),
-    SETTINGS("setup.tab.settings"), TEAM("setup.tab.team"), DATA("setup.tab.data"),
+    ROOMS("setup.tab.rooms"),
+    TALKS("setup.tab.talks"),
+    BRANDING("setup.tab.branding"),
+    SETTINGS("setup.tab.settings"),
+    TEAM("setup.tab.team"),
+    DATA("setup.tab.data"),
 }
 
 @Composable
@@ -68,8 +72,14 @@ fun AdminSetupScreen(app: AppModel, route: Route.AdminSetup) {
 
     Column(Modifier.fillMaxSize()) {
         ScreenTopBar(st.event?.name ?: eventId, onBack = { app.nav.pop() })
-        if (st.allowed == false) { ContentColumn { AppCard { Text(t("admin.noAccess")) } }; return@Column }
-        if (st.allowed == null) { LoadingBox(); return@Column }
+        if (st.allowed == false) {
+            ContentColumn { AppCard { Text(t("admin.noAccess")) } }
+            return@Column
+        }
+        if (st.allowed == null) {
+            LoadingBox()
+            return@Column
+        }
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -87,11 +97,10 @@ fun AdminSetupScreen(app: AppModel, route: Route.AdminSetup) {
     }
 }
 
-private fun slug(s: String): String =
-    s.lowercase()
-        .replace(Regex("[áàäâ]"), "a").replace(Regex("[éèëê]"), "e").replace(Regex("[íìïî]"), "i")
-        .replace(Regex("[óòöô]"), "o").replace(Regex("[úùüû]"), "u").replace("ñ", "n")
-        .replace(Regex("[^a-z0-9]+"), "-").trim('-').take(30)
+private fun slug(s: String): String = s.lowercase()
+    .replace(Regex("[áàäâ]"), "a").replace(Regex("[éèëê]"), "e").replace(Regex("[íìïî]"), "i")
+    .replace(Regex("[óòöô]"), "o").replace(Regex("[úùüû]"), "u").replace("ñ", "n")
+    .replace(Regex("[^a-z0-9]+"), "-").trim('-').take(30)
 
 @Composable
 private fun RoomsTab(app: AppModel, st: EventState) {
@@ -110,11 +119,17 @@ private fun RoomsTab(app: AppModel, st: EventState) {
                     AppButton(
                         if (confirmDelete == r.id) t("common.sure") else t("common.delete"),
                         {
-                            if (st.talks.any { it.roomId == r.id }) app.toast(t("setup.roomInUse"))
-                            else if (confirmDelete != r.id) confirmDelete = r.id
-                            else { confirmDelete = null; app.launchGuarded { app.backend.deleteRoom(st.eventId, r.id) } }
+                            if (st.talks.any { it.roomId == r.id }) {
+                                app.toast(t("setup.roomInUse"))
+                            } else if (confirmDelete != r.id) {
+                                confirmDelete = r.id
+                            } else {
+                                confirmDelete = null
+                                app.launchGuarded { app.backend.deleteRoom(st.eventId, r.id) }
+                            }
                         },
-                        kind = ButtonKind.Danger, icon = AppIcon.Trash,
+                        kind = ButtonKind.Danger,
+                        icon = AppIcon.Trash,
                     )
                 }
             }
@@ -149,13 +164,22 @@ private fun TalksTab(app: AppModel, st: EventState) {
         val base = last?.endMs?.plus(10 * 60_000L) ?: currentTimeMillis()
         editing = "new"
         code = uniqueTalkCode(st.talks.map { it.id }.toMutableSet())
-        title = ""; speakers = ""
+        title = ""
+        speakers = ""
         roomId = st.rooms.firstOrNull()?.id.orEmpty()
-        date = formatDate(base); start = formatClock(base); end = formatClock(base + 45 * 60_000L)
+        date = formatDate(base)
+        start = formatClock(base)
+        end = formatClock(base + 45 * 60_000L)
     }
     fun startEdit(tk: Talk) {
-        editing = tk.id; code = tk.id; title = tk.title; speakers = tk.speakers; roomId = tk.roomId
-        date = formatDate(tk.startMs); start = formatClock(tk.startMs); end = formatClock(tk.endMs)
+        editing = tk.id
+        code = tk.id
+        title = tk.title
+        speakers = tk.speakers
+        roomId = tk.roomId
+        date = formatDate(tk.startMs)
+        start = formatClock(tk.startMs)
+        end = formatClock(tk.endMs)
     }
 
     val startMs = parseLocal(date, start)
@@ -185,8 +209,12 @@ private fun TalksTab(app: AppModel, st: EventState) {
                     AppTextField(end, { end = it.trim() }, t("setup.end"), Modifier.weight(1f), placeholder = "10:45", tag = "tk-end")
                 }
                 AppTextField(
-                    code, { code = normalizeTalkCode(it) }, t("admin.talkCode"), enabled = editing == "new",
-                    isError = code.isNotEmpty() && !isValidTalkCode(code), tag = "tk-code",
+                    code,
+                    { code = normalizeTalkCode(it) },
+                    t("admin.talkCode"),
+                    enabled = editing == "new",
+                    isError = code.isNotEmpty() && !isValidTalkCode(code),
+                    tag = "tk-code",
                 )
                 if (code.isNotEmpty() && !isValidTalkCode(code)) Text(t("setup.codeHelp"), color = tokens.warn, fontSize = 12.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -224,10 +252,15 @@ private fun TalksTab(app: AppModel, st: EventState) {
                     AppButton(
                         if (confirmDelete == tk.id) t("common.sure") else t("common.delete"),
                         {
-                            if (confirmDelete != tk.id) confirmDelete = tk.id
-                            else { confirmDelete = null; app.launchGuarded { app.backend.deleteTalk(st.eventId, tk.id) } }
+                            if (confirmDelete != tk.id) {
+                                confirmDelete = tk.id
+                            } else {
+                                confirmDelete = null
+                                app.launchGuarded { app.backend.deleteTalk(st.eventId, tk.id) }
+                            }
                         },
-                        kind = ButtonKind.Danger, icon = AppIcon.Trash,
+                        kind = ButtonKind.Danger,
+                        icon = AppIcon.Trash,
                     )
                 }
             }
@@ -246,8 +279,11 @@ private fun BrandingTab(app: AppModel, st: EventState) {
 
     LaunchedEffect(ev) {
         if (ev != null && loadedFor != ev.id) {
-            loadedFor = ev.id; name = ev.name; tagline = ev.branding.tagline.orEmpty()
-            primary = ev.branding.primary; accent = ev.branding.accent
+            loadedFor = ev.id
+            name = ev.name
+            tagline = ev.branding.tagline.orEmpty()
+            primary = ev.branding.primary
+            accent = ev.branding.accent
         }
     }
     val valid = name.isNotBlank() && isHexColor(primary) && isHexColor(accent)
@@ -297,7 +333,11 @@ private fun SettingsTab(app: AppModel, st: EventState) {
     var loadedFor by remember { mutableStateOf("") }
     val ev = st.event
     LaunchedEffect(ev) {
-        if (ev != null && loadedFor != ev.id) { loadedFor = ev.id; s = ev.settings; grace = ev.settings.graceMin.toString() }
+        if (ev != null && loadedFor != ev.id) {
+            loadedFor = ev.id
+            s = ev.settings
+            grace = ev.settings.graceMin.toString()
+        }
     }
     ContentColumn {
         Text(t("setup.settings"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -344,16 +384,23 @@ private fun TeamTab(app: AppModel, st: EventState) {
     ContentColumn {
         Text(t("setup.team"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
         MutedText(t("setup.teamHelp"))
-        for (e in emails) AppCard(Modifier.testTag("organizer")) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(e, Modifier.weight(1f))
-                if (superadmin) AppButton("", { app.launchGuarded { app.backend.removeOrganizer(st.eventId, e) } }, kind = ButtonKind.Danger, icon = AppIcon.Trash)
+        for (e in emails) {
+            AppCard(Modifier.testTag("organizer")) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(e, Modifier.weight(1f))
+                    if (superadmin) AppButton("", { app.launchGuarded { app.backend.removeOrganizer(st.eventId, e) } }, kind = ButtonKind.Danger, icon = AppIcon.Trash)
+                }
             }
         }
         if (superadmin) {
             AppCard {
                 AppTextField(email, { email = it }, "organizer@gmail.com", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), tag = "organizer-email")
-                AppButton(t("common.add"), { app.launchGuarded { app.backend.addOrganizer(st.eventId, email); email = "" } }, enabled = ok, icon = AppIcon.Plus, tag = "add-organizer")
+                AppButton(t("common.add"), {
+                    app.launchGuarded {
+                        app.backend.addOrganizer(st.eventId, email)
+                        email = ""
+                    }
+                }, enabled = ok, icon = AppIcon.Plus, tag = "add-organizer")
             }
         } else {
             MutedText(t("setup.teamSuperadminOnly"))
@@ -371,7 +418,9 @@ private fun DataTab(app: AppModel, st: EventState) {
     var busy by remember { mutableStateOf(false) }
 
     fun validate(value: String) {
-        text = value; plan = null; importError = ""
+        text = value
+        plan = null
+        importError = ""
         if (value.isBlank()) return
         try {
             plan = parseImport(value, st.talks.map { it.id })
@@ -382,7 +431,15 @@ private fun DataTab(app: AppModel, st: EventState) {
     fun run(block: suspend () -> Unit) {
         busy = true
         app.scope.launch {
-            try { block() } catch (e: CancellationException) { throw e } catch (e: Throwable) { app.toast(t("err.denied")) } finally { busy = false }
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                app.toast(t("err.denied"))
+            } finally {
+                busy = false
+            }
         }
     }
 
@@ -407,7 +464,12 @@ private fun DataTab(app: AppModel, st: EventState) {
             plan?.let { p ->
                 Text(t("setup.importPreview", "rooms" to p.rooms.size, "talks" to p.talks.size), color = tokens.ok, fontSize = 13.sp, modifier = Modifier.testTag("import-preview"))
                 AppButton(t("setup.importRun"), {
-                    run { app.backend.importPlan(st.eventId, p); app.toast(t("setup.imported", "n" to p.talks.size)); text = ""; plan = null }
+                    run {
+                        app.backend.importPlan(st.eventId, p)
+                        app.toast(t("setup.imported", "n" to p.talks.size))
+                        text = ""
+                        plan = null
+                    }
                 }, enabled = !busy, icon = AppIcon.Upload, tag = "run-import")
             }
         }
@@ -419,8 +481,12 @@ private fun DataTab(app: AppModel, st: EventState) {
             Text(t("setup.privacy"), fontWeight = FontWeight.SemiBold)
             MutedText(t("setup.purgeHelp"), fontSize = 13)
             AppButton(if (confirmPurge) t("common.sure") else t("setup.purge"), {
-                if (!confirmPurge) confirmPurge = true
-                else { confirmPurge = false; run { app.toast(t("setup.purged", "n" to app.backend.eraseAttendeeData(st.eventId))) } }
+                if (!confirmPurge) {
+                    confirmPurge = true
+                } else {
+                    confirmPurge = false
+                    run { app.toast(t("setup.purged", "n" to app.backend.eraseAttendeeData(st.eventId))) }
+                }
             }, kind = ButtonKind.Danger, enabled = !busy, tag = "purge")
             if (confirmPurge) AppButton(t("setup.export"), ::exportCsv, kind = ButtonKind.Ghost, enabled = !busy, icon = AppIcon.Download)
         }
@@ -429,7 +495,10 @@ private fun DataTab(app: AppModel, st: EventState) {
             MutedText(t("setup.deleteHelp", "slug" to st.eventId), fontSize = 13)
             AppTextField(deleteSlug, { deleteSlug = it }, t("setup.deleteConfirm"), placeholder = st.eventId, tag = "delete-slug")
             AppButton(t("setup.deleteEvent"), {
-                run { app.backend.deleteEvent(st.eventId); app.nav.popTo(Route.AdminHome) }
+                run {
+                    app.backend.deleteEvent(st.eventId)
+                    app.nav.popTo(Route.AdminHome)
+                }
             }, kind = ButtonKind.Danger, enabled = !busy && deleteSlug == st.eventId, icon = AppIcon.Trash, tag = "delete-event")
         }
     }

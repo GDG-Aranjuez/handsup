@@ -1,12 +1,12 @@
 package es.gdgaranjuez.handsup
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.material3.SnackbarHostState
 import com.russhwolf.settings.Settings
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
@@ -38,6 +38,7 @@ interface PlatformServices {
     fun systemLanguage(): String
     fun share(text: String)
     fun openUrl(url: String)
+
     /** Runs the native Google sign-in and returns an ID token, or null if cancelled/unsupported. */
     suspend fun googleIdToken(webClientId: String): String?
 }

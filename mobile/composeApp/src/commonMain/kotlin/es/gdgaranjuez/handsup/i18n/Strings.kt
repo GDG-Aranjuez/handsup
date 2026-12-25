@@ -6,7 +6,8 @@ import androidx.compose.runtime.setValue
 
 enum class Lang(val code: String) {
     ES("es"),
-    EN("en");
+    EN("en"),
+    ;
 
     companion object {
         fun fromSystem(languageTag: String): Lang = if (languageTag.lowercase().startsWith("en")) EN else ES

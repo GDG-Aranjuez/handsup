@@ -1,3 +1,6 @@
+// Swift calls MainViewController() by this name.
+@file:Suppress("ktlint:standard:function-naming")
+
 package es.gdgaranjuez.handsup
 
 import androidx.compose.ui.window.ComposeUIViewController
