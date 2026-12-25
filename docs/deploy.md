@@ -17,7 +17,7 @@ The production project is `handsup-5f58e` (owner `gdg.aranjuez@gmail.com`, Spark
 2. Sign-in method: enable **Anonymous**, **Google** (the console creates the OAuth client) and **Email/Password**.
 3. Settings → Authorized domains: add `gdg-aranjuez.github.io`.
 4. For Google sign-in on Android: copy the *Web client ID* from the Google provider and build with `-Phandsup.googleWebClientId=…`.
-5. Recommended: Google Cloud → APIs & Services → Credentials: restrict the Android/iOS API keys to the app ids.
+5. Recommended: restrict the three API keys with `tools/restrict-keys.sh` (web referrers, Android package + SHA-1, iOS bundle id). Create the release keystore first: it changes the Android SHA-1.
 
 ## 1. Setting up another project (new event owner / self-owned instance)
 
