@@ -14,10 +14,11 @@ export const es: Record<string, string> = {
   'common.sure': '¿Seguro?',
   'lang.switch': 'Cambiar idioma',
   'offline.banner': 'Sin conexión. Tus cambios se enviarán al volver.',
-  'privacy.note': 'Pregunta de forma anónima con un nombre de pega. Tus preguntas, respuestas, votos y nombre se borran 90 días después del evento. Sin analítica ni cookies de seguimiento.',
+  'privacy.note': 'Pregunta de forma anónima con un nombre de pega. Tus preguntas, respuestas, votos y nombre se borran 90 días después del evento. Sin analítica ni cookies de seguimiento. Si algo falla, podemos enviar un informe de error anónimo, sin el texto de las preguntas.',
 
   'err.denied': 'No se pudo completar la acción. ¿Demasiado rápido o preguntas cerradas?',
   'err.quota': 'El servicio ha alcanzado su límite diario. Avisa a la organización.',
+  'error.notFound': 'Esta página no existe.',
   'err.generic': 'Algo ha fallado. Inténtalo de nuevo.',
   'err.join': 'No hemos podido conectar con el evento.',
   'err.list': 'No se pueden cargar las preguntas ahora mismo.',

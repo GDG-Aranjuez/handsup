@@ -14,10 +14,11 @@ export const en: Record<string, string> = {
   'common.sure': 'Sure?',
   'lang.switch': 'Change language',
   'offline.banner': 'You are offline. Your changes will be sent when you reconnect.',
-  'privacy.note': 'You ask anonymously under a made-up name. Your questions, their answers, your votes and name are erased 90 days after the event. No analytics or tracking cookies.',
+  'privacy.note': 'You ask anonymously under a made-up name. Your questions, their answers, your votes and name are erased 90 days after the event. No analytics or tracking cookies. If something breaks, we may send an anonymous error report without question text.',
 
   'err.denied': 'That could not be done. Too fast, or questions closed?',
   'err.quota': 'The service hit its daily limit. Please tell the organizers.',
+  'error.notFound': 'This page does not exist.',
   'err.generic': 'Something went wrong. Please try again.',
   'err.join': 'We could not connect to the event.',
   'err.list': 'Questions cannot be loaded right now.',

@@ -12,6 +12,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@sentry/svelte": "^11.29.0",
     "firebase": "^13.0.0",
     "qrcode": "^1.5.4"
   },

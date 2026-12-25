@@ -121,3 +121,8 @@ test('erasing attendee data leaves no trace of who asked', async ({ browser }) =
   expect(await adminDoc('events/bug-erase/talks/AAAAA')).toBeTruthy();
   await ctx.close();
 });
+
+test('an unknown address shows the error page', async ({ page }) => {
+  await page.goto('/nope/at/all');
+  await expect(page.getByTestId('error-page')).toContainText('Esta página no existe');
+});

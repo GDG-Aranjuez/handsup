@@ -33,6 +33,7 @@ import {
 import type { ImportPlan } from '../domain/importer';
 import { cleanPseudonym, generatePseudonym, pseudonymKey } from '../domain/pseudonyms';
 import { generateSpeakerKey } from '../domain/speakerKey';
+import { report } from '../monitoring';
 import {
   DEFAULT_BRANDING,
   DEFAULT_SETTINGS,
@@ -53,6 +54,8 @@ function wrap(e: unknown): BackendError {
   if (e instanceof BackendError) return e;
   const code = (e as { code?: string })?.code ?? '';
   const message = (e as Error)?.message ?? String(e);
+  if (code === 'resource-exhausted') report(e, 'quota');
+  else if (!['permission-denied', 'unavailable', 'not-found'].includes(code) && !code.startsWith('auth/')) report(e, code || undefined);
   if (code === 'permission-denied') return new BackendError('denied', message);
   if (code === 'unavailable') return new BackendError('offline', message);
   if (code === 'resource-exhausted') return new BackendError('quota', message);
