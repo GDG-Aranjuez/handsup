@@ -241,6 +241,7 @@ confirm "Anonymous, Google and e-mail sign-in all work?" || {
 
 # ── 3: android ────────────────────────────────────────────────────────────
 stage "Android key"
+warn "If you still plan to create a release keystore, do that first: it changes the SHA-1."
 say "Key beginning ${BOLD}${ANDROID_KEY}…${RESET}. Needs the package name and every SHA-1 the app is signed with."
 if command -v keytool >/dev/null 2>&1 && [[ -f "$HOME/.android/debug.keystore" ]]; then
   note "Debug SHA-1 on this Mac (the release APK uses it unless mobile/keystore.properties exists):"
