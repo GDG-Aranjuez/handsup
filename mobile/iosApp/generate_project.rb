@@ -16,6 +16,7 @@ group = project.main_group.new_group('iosApp', 'iosApp')
 group.new_file('Info.plist')
 assets = group.new_file('Assets.xcassets')
 target.resources_build_phase.add_file_reference(assets)
+target.resources_build_phase.add_file_reference(group.new_file('PrivacyInfo.xcprivacy'))
 config_ref = project.main_group.new_file('Config.xcconfig')
 
 # Firebase through Swift Package Manager (GitLive's Kotlin SDK needs the native SDK on iOS).
@@ -32,6 +33,19 @@ project.root_object.package_references << package
   build_file.product_ref = dep
   target.frameworks_build_phase.files << build_file
 end
+
+# Crash reporting, off without a DSN (Config.xcconfig).
+sentry = project.new(Xcodeproj::Project::Object::XCRemoteSwiftPackageReference)
+sentry.repositoryURL = 'https://github.com/getsentry/sentry-cocoa'
+sentry.requirement = { 'kind' => 'upToNextMajorVersion', 'minimumVersion' => '9.29.2' }
+project.root_object.package_references << sentry
+sentry_dep = project.new(Xcodeproj::Project::Object::XCSwiftPackageProductDependency)
+sentry_dep.package = sentry
+sentry_dep.product_name = 'Sentry'
+target.package_product_dependencies << sentry_dep
+sentry_file = project.new(Xcodeproj::Project::Object::PBXBuildFile)
+sentry_file.product_ref = sentry_dep
+target.frameworks_build_phase.files << sentry_file
 
 # Build the Kotlin framework before compiling Swift.
 script = target.new_shell_script_build_phase('Build Kotlin framework')

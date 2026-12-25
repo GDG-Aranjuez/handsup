@@ -25,6 +25,8 @@
     </array>
     <key>NSAppTransportSecurity</key>
     <dict><key>NSAllowsLocalNetworking</key><true/></dict>
+    <key>HandsupSentryDsn</key><string>$(HANDSUP_SENTRY_DSN)</string>
+    <key>ITSAppUsesNonExemptEncryption</key><false/>
     <key>HandsupUseEmulator</key><string>$(HANDSUP_USE_EMULATOR)</string>
     <key>HandsupEmulatorHost</key><string>$(HANDSUP_EMULATOR_HOST)</string>
     <key>HandsupDefaultEvent</key><string>$(HANDSUP_DEFAULT_EVENT)</string>

@@ -1,6 +1,7 @@
 import SwiftUI
 import FirebaseCore
 import ComposeApp
+import Sentry
 
 /// Build-time configuration lives in Config.xcconfig and reaches the app through Info.plist.
 enum Config {
@@ -15,11 +16,18 @@ enum Config {
     static var firebaseApiKey: String { string("HandsupFirebaseApiKey") }
     static var firebaseProjectId: String { string("HandsupFirebaseProjectId") }
     static var firebaseSenderId: String { string("HandsupFirebaseSenderId") }
+    static var sentryDsn: String { string("HandsupSentryDsn") }
 }
 
 @main
 struct iOSApp: App {
     init() {
+        if !Config.sentryDsn.isEmpty {
+            SentrySDK.start { options in
+                options.dsn = Config.sentryDsn
+                options.sendDefaultPii = false
+            }
+        }
         // Options come from build settings, so no GoogleService-Info.plist is needed.
         let options = FirebaseOptions(googleAppID: Config.firebaseAppId, gcmSenderID: Config.firebaseSenderId)
         options.apiKey = Config.firebaseApiKey

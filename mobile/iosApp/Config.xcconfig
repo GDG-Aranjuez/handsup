@@ -1,6 +1,8 @@
 // Build configuration. Defaults target the production Firebase project (public identifiers).
 // To use the local emulators, copy Config.local.xcconfig.example to Config.local.xcconfig (git-ignored).
 HANDSUP_USE_EMULATOR = NO
+// Crash reporting DSN, empty = off. Write https:/$()/… because // starts a comment here.
+HANDSUP_SENTRY_DSN =
 HANDSUP_EMULATOR_HOST = 127.0.0.1
 HANDSUP_DEFAULT_EVENT = fresonfest-2026
 // Careful: xcconfig treats // as a comment, so the URL scheme slashes are written via $()
