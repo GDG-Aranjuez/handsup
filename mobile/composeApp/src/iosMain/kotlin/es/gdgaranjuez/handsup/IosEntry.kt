@@ -4,6 +4,7 @@
 package es.gdgaranjuez.handsup
 
 import androidx.compose.ui.window.ComposeUIViewController
+import es.gdgaranjuez.handsup.domain.scrubText
 import platform.Foundation.NSLocale
 import platform.Foundation.NSURL
 import platform.Foundation.preferredLanguages
@@ -53,3 +54,6 @@ fun MainViewController(
         IosServices(),
     )
 }
+
+/** For Swift: the text rules for crash reports live in shared code. */
+fun scrubForReport(text: String): String = scrubText(text)

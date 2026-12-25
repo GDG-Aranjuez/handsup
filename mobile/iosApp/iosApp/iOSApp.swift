@@ -26,6 +26,22 @@ struct iOSApp: App {
             SentrySDK.start { options in
                 options.dsn = Config.sentryDsn
                 options.sendDefaultPii = false
+                options.beforeSend = { event in
+                    if let formatted = event.message?.formatted {
+                        event.message = SentryMessage(formatted: IosEntryKt.scrubForReport(text: formatted))
+                    }
+                    event.exceptions?.forEach { $0.value = $0.value.map { IosEntryKt.scrubForReport(text: $0) } }
+                    return event
+                }
+                options.beforeBreadcrumb = { crumb in
+                    crumb.message = crumb.message.map { IosEntryKt.scrubForReport(text: $0) }
+                    return crumb
+                }
+            }
+            MonitoringKt.installErrorSink { message, code in
+                SentrySDK.capture(message: message) { scope in
+                    if let code { scope.setTag(value: code, key: "code") }
+                }
             }
         }
         // Options come from build settings, so no GoogleService-Info.plist is needed.
