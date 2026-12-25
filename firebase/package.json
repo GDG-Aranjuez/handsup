@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "emulators": "firebase emulators:start --project handsup-demo",
-    "test": "firebase emulators:exec --config firebase.test.json --only firestore --project handsup-demo \"vitest run\"",
+    "test": "firebase emulators:exec --config firebase.test.json --only firestore,auth --project handsup-demo \"vitest run --no-file-parallelism\"",
     "seed": "node seed.mjs"
   },
   "devDependencies": {

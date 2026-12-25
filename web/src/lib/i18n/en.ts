@@ -14,7 +14,7 @@ export const en: Record<string, string> = {
   'common.sure': 'Sure?',
   'lang.switch': 'Change language',
   'offline.banner': 'You are offline. Your changes will be sent when you reconnect.',
-  'privacy.note': 'You ask anonymously under a made-up name. Questions are kept for the event and identities are erased after 90 days. No analytics or tracking cookies.',
+  'privacy.note': 'You ask anonymously under a made-up name. Your questions, their answers, your votes and name are erased 90 days after the event. No analytics or tracking cookies.',
 
   'err.denied': 'That could not be done. Too fast, or questions closed?',
   'err.generic': 'Something went wrong. Please try again.',

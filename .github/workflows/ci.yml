@@ -27,7 +27,7 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - run: pnpm install --frozen-lockfile
         working-directory: firebase
-      - run: pnpm exec firebase emulators:exec --config firebase.test.json --only firestore --project handsup-demo "pnpm exec vitest run"
+      - run: pnpm exec firebase emulators:exec --config firebase.test.json --only firestore,auth --project handsup-demo "pnpm exec vitest run --no-file-parallelism"
         working-directory: firebase
 
   web:

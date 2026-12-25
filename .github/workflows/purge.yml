@@ -1,0 +1,73 @@
+name: Retention purge
+
+# Erases Attendee data 90 days after an Event ends (docs/runbooks/purge.md).
+# Scheduled runs only delete when the repository variable PURGE_APPLY is "true".
+on:
+  schedule:
+    - cron: '41 3 * * *'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Delete (leave off for a dry run)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: purge
+  cancel-in-progress: false
+
+jobs:
+  keepalive:
+    # GitHub disables schedules in public repositories after 60 days without activity.
+    name: Keep the schedule enabled
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/purge.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  purge:
+    name: Purge
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+    steps:
+      - name: Check credentials
+        run: |
+          if [ -z "$WIF_PROVIDER" ]; then
+            echo "::warning::Purge credentials are not configured: nothing was erased. See docs/runbooks/purge.md"
+          fi
+      - uses: actions/checkout@v4
+        if: env.WIF_PROVIDER != ''
+      - uses: google-github-actions/auth@v2
+        if: env.WIF_PROVIDER != ''
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_PURGE_SERVICE_ACCOUNT }}
+      - uses: pnpm/action-setup@v4
+        if: env.WIF_PROVIDER != ''
+        with: { version: 10 }
+      - uses: actions/setup-node@v4
+        if: env.WIF_PROVIDER != ''
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: firebase/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile
+        if: env.WIF_PROVIDER != ''
+        working-directory: firebase
+      - name: Purge
+        if: env.WIF_PROVIDER != ''
+        working-directory: firebase
+        env:
+          APPLY: ${{ (github.event_name == 'schedule' && vars.PURGE_APPLY == 'true') || inputs.apply == true }}
+        run: |
+          if [ "$APPLY" = "true" ]; then flag=--apply; else flag=; fi
+          node purge.mjs --project handsup-5f58e $flag
