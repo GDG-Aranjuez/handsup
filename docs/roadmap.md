@@ -11,10 +11,18 @@ FresON Fest 2026 (2026-10-24) was the first Event. This is the work that turns t
 | Crash reporting | Sentry on web and mobile, no personal data, Question text scrubbed, off without a DSN |
 | Branching | Trunk-based; a `vX.Y.Z` tag releases |
 | Stores | Public Google Play and App Store releases through fastlane |
-| CI | Shared setup copied into `.github/actions/` until kmp-template is public |
+| CI | Own workflows; adopt the shared kmp-template action once it has a public, tagged release |
 | Firebase | Rules and indexes deploy from CI after approval |
 | App Check | Monitor for one Event, then enforce |
 
 ## Open
 
 - Public domain: undecided. It blocks store submission and the final API key referrers.
+
+## Status (2026-12-25)
+
+Built and merged: retention purge, bug fixes, error page and crash reporting, quality gates, governance, rules deploy from CI, mobile release hardening, tag releases.
+
+Waiting on the owner (`tools/owner-setup.sh`): purge credentials and arming (**due 2027-01-22**), release keystore, API key restrictions, Sentry projects, CodeRabbit, Play and Apple accounts.
+
+Not yet run for real: the purge against production, the rules deploy, the release workflow, Sentry events.
