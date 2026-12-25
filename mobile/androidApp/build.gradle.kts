@@ -40,9 +40,11 @@ android {
         applicationId = "es.gdgaranjuez.handsup"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = prop("versionCode", "1").toInt()
+        versionName = prop("versionName", "0.1.0")
 
+        // Crash reporting is off without a DSN: -Phandsup.sentry.dsn=… (a DSN is not a secret).
+        buildConfigField("String", "SENTRY_DSN", "\"${prop("sentry.dsn", "")}\"")
         buildConfigField("boolean", "USE_EMULATOR", prop("useEmulator", "false"))
         buildConfigField("String", "EMULATOR_HOST", "\"${prop("emulatorHost", "10.0.2.2")}\"")
         buildConfigField("String", "FIREBASE_API_KEY", "\"${prop("firebase.apiKey", if (emulator) "demo-key" else "AIzaSyDPkM3wx1CHnHL6xCQcELLoJoB8YawiXmA")}\"")
@@ -74,9 +76,10 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
-            // Without keystore.properties the release APK is signed with the debug key so it can still be installed.
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
@@ -90,7 +93,15 @@ kotlin {
     compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
 }
 
+// A release signed with the wrong key cannot be updated, so there is no debug-key fallback.
+val hasReleaseKeystore = keystoreProps.isNotEmpty()
+tasks.matching { it.name == "packageRelease" || it.name == "packageReleaseBundle" }.configureEach {
+    val ok = hasReleaseKeystore
+    doFirst { check(ok) { "Release builds need mobile/keystore.properties (see docs/mobile.md)" } }
+}
+
 dependencies {
+    implementation(libs.sentry.android)
     implementation(projects.composeApp)
     implementation(libs.gitlive.app)
     implementation(libs.androidx.activity.compose)

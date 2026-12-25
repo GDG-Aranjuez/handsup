@@ -1,8 +1,10 @@
 name: iOS
 
-# macOS runners are slow and the project's Actions budget is limited, so this runs on demand only.
+# Public repository, so macOS minutes are free; still only for changes to the apps.
 on:
   workflow_dispatch:
+  pull_request:
+    paths: ['mobile/**', '.github/workflows/ios.yml']
 
 permissions:
   contents: read
