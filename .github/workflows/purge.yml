@@ -47,17 +47,17 @@ jobs:
           if [ -z "$WIF_PROVIDER" ]; then
             echo "::warning::Purge credentials are not configured: nothing was erased. See docs/runbooks/purge.md"
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         if: env.WIF_PROVIDER != ''
-      - uses: google-github-actions/auth@v2
+      - uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
         if: env.WIF_PROVIDER != ''
         with:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
           service_account: ${{ vars.GCP_PURGE_SERVICE_ACCOUNT }}
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         if: env.WIF_PROVIDER != ''
         with: { version: 10 }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         if: env.WIF_PROVIDER != ''
         with: { node-version: 22, cache: pnpm, cache-dependency-path: firebase/pnpm-lock.yaml }
       - run: pnpm install --frozen-lockfile

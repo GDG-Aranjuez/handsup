@@ -1,0 +1,11 @@
+name: Bug
+description: Something does not work
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happens, description: And what you expected instead }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Steps to reproduce }
+  - type: input
+    attributes: { label: Where, description: "Web, Android or iOS, and the device or browser" }
