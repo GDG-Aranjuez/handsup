@@ -29,6 +29,10 @@ export class EventContext {
   start(): void {
     this.stop();
     const b = backend();
+    const failed = (err: Error) => {
+      this.error = err.message;
+      this.loaded = true;
+    };
     this.#unsubs = [
       b.watchEvent(
         this.id,
@@ -36,13 +40,10 @@ export class EventContext {
           this.event = e;
           this.loaded = true;
         },
-        (err) => {
-          this.error = err.message;
-          this.loaded = true;
-        },
+        failed,
       ),
-      b.watchRooms(this.id, (r) => (this.rooms = r)),
-      b.watchTalks(this.id, (t) => (this.talks = t)),
+      b.watchRooms(this.id, (r) => (this.rooms = r), failed),
+      b.watchTalks(this.id, (t) => (this.talks = t), failed),
     ];
   }
 

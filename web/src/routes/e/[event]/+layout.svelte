@@ -54,7 +54,12 @@
   </div>
 </header>
 
-{#if ctx.loaded && !ctx.event}
+{#if ctx.error}
+  <main class="mx-auto max-w-2xl px-4 py-16 text-center" role="alert" data-testid="event-load-error">
+    <p class="text-lg font-semibold">{t('err.join')}</p>
+    <button class="btn-ghost mt-6" onclick={() => location.reload()}>{t('common.retry')}</button>
+  </main>
+{:else if ctx.loaded && !ctx.event}
   <main class="mx-auto max-w-2xl px-4 py-16 text-center" data-testid="event-not-found">
     <p class="text-lg font-semibold">{t('event.notFound')}</p>
     <a class="btn-ghost mt-6" href="{base}/">{t('common.back')}</a>

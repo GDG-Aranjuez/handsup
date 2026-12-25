@@ -55,6 +55,7 @@ function wrap(e: unknown): BackendError {
   const message = (e as Error)?.message ?? String(e);
   if (code === 'permission-denied') return new BackendError('denied', message);
   if (code === 'unavailable') return new BackendError('offline', message);
+  if (code === 'resource-exhausted') return new BackendError('quota', message);
   if (code === 'not-found') return new BackendError('not-found', message);
   return new BackendError('unknown', message);
 }
@@ -157,6 +158,22 @@ export function createFirestoreBackend(): QaBackend {
     return auth.currentUser;
   }
 
+  // Deletes of everything Attendees generated under a talk, plus its speaker link.
+  async function talkContentOps(eventId: string, talkId: string): Promise<Array<(b: WriteBatch) => void>> {
+    const [qs, vs, secret] = await Promise.all([
+      getDocs(questionsCol(eventId, talkId)),
+      getDocs(collection(db, 'events', eventId, 'talks', talkId, 'votes')),
+      getDoc(doc(db, 'events', eventId, 'talkSecrets', talkId)),
+    ]);
+    const ops = [...qs.docs, ...vs.docs].map((d) => (b: WriteBatch) => void b.delete(d.ref));
+    if (secret.exists()) {
+      const key = secret.data().speakerKey as string;
+      ops.push((b) => void b.delete(doc(db, 'speakerKeys', key)));
+      ops.push((b) => void b.delete(secret.ref));
+    }
+    return ops;
+  }
+
   async function isSuperadmin(): Promise<boolean> {
     const u = await currentUser();
     if (!u || u.isAnonymous) return false;
@@ -248,14 +265,19 @@ export function createFirestoreBackend(): QaBackend {
         (e) => onError?.(wrap(e)),
       );
     },
-    watchRooms(eventId, cb) {
-      return onSnapshot(collection(db, 'events', eventId, 'rooms'), (s) =>
-        cb(s.docs.map((d) => mapRoom(d.id, d.data())).sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))),
+    watchRooms(eventId, cb, onError) {
+      return onSnapshot(
+        collection(db, 'events', eventId, 'rooms'),
+        (s) =>
+          cb(s.docs.map((d) => mapRoom(d.id, d.data())).sort((a, b) => a.order - b.order || a.name.localeCompare(b.name))),
+        (e) => onError?.(wrap(e)),
       );
     },
-    watchTalks(eventId, cb) {
-      return onSnapshot(collection(db, 'events', eventId, 'talks'), (s) =>
-        cb(s.docs.map((d) => mapTalk(d.id, d.data())).sort((a, b) => a.start.getTime() - b.start.getTime())),
+    watchTalks(eventId, cb, onError) {
+      return onSnapshot(
+        collection(db, 'events', eventId, 'talks'),
+        (s) => cb(s.docs.map((d) => mapTalk(d.id, d.data())).sort((a, b) => a.start.getTime() - b.start.getTime())),
+        (e) => onError?.(wrap(e)),
       );
     },
     watchQuestions(eventId, talkId, scope: QuestionScope, uid, cb, onError) {
@@ -378,7 +400,8 @@ export function createFirestoreBackend(): QaBackend {
       const room = await guard(getDoc(roomRef));
       const b = writeBatch(db);
       const liveId = room.exists() ? (room.data().liveTalkId as string | null) : null;
-      if (liveId && liveId !== talkId) {
+      // the room may still point at a talk that no longer exists
+      if (liveId && liveId !== talkId && (await guard(getDoc(talkRef(eventId, liveId)))).exists()) {
         b.update(talkRef(eventId, liveId), { state: 'ended', endedAt: serverTimestamp() });
       }
       b.update(talkRef(eventId, talkId), { state: 'live', questionsClosed: false });
@@ -400,7 +423,13 @@ export function createFirestoreBackend(): QaBackend {
       await guard(setDoc(talkRef(eventId, talk.id), talkToDoc(talk)));
     },
     async deleteTalk(eventId, talkId) {
-      await guard(deleteDoc(talkRef(eventId, talkId)));
+      const ops = await guard(talkContentOps(eventId, talkId));
+      const rooms = await guard(getDocs(collection(db, 'events', eventId, 'rooms')));
+      rooms.docs
+        .filter((r) => r.data().liveTalkId === talkId)
+        .forEach((r) => ops.push((b) => void b.update(r.ref, { liveTalkId: null })));
+      ops.push((b) => void b.delete(talkRef(eventId, talkId)));
+      await guard(commitChunks(db, ops));
     },
     async saveRoom(eventId, room) {
       await guard(
@@ -415,7 +444,8 @@ export function createFirestoreBackend(): QaBackend {
       await guard(deleteDoc(doc(db, 'events', eventId, 'rooms', roomId)));
     },
     async saveEvent(event) {
-      await guard(setDoc(ev(event.id), eventToDoc(event)));
+      // update, not set: createdAt stays
+      await guard(updateDoc(ev(event.id), eventToDoc(event)));
     },
     async createEvent(event) {
       await guard(setDoc(ev(event.id), eventToDoc(event, serverTimestamp())));
@@ -424,18 +454,7 @@ export function createFirestoreBackend(): QaBackend {
       const talks = await guard(getDocs(collection(db, 'events', eventId, 'talks')));
       const ops: Array<(b: WriteBatch) => void> = [];
       for (const t of talks.docs) {
-        const [qs, vs, secret] = await Promise.all([
-          getDocs(questionsCol(eventId, t.id)),
-          getDocs(collection(db, 'events', eventId, 'talks', t.id, 'votes')),
-          getDoc(doc(db, 'events', eventId, 'talkSecrets', t.id)),
-        ]);
-        qs.docs.forEach((d) => ops.push((b) => b.delete(d.ref)));
-        vs.docs.forEach((d) => ops.push((b) => b.delete(d.ref)));
-        if (secret.exists()) {
-          const key = secret.data().speakerKey as string;
-          ops.push((b) => b.delete(doc(db, 'speakerKeys', key)));
-          ops.push((b) => b.delete(secret.ref));
-        }
+        ops.push(...(await guard(talkContentOps(eventId, t.id))));
         ops.push((b) => b.delete(t.ref));
       }
       for (const sub of ['rooms', 'attendees', 'pseudonyms'] as const) {
@@ -471,19 +490,24 @@ export function createFirestoreBackend(): QaBackend {
       plan.rooms.forEach((r, i) =>
         ops.push((b) => b.set(doc(db, 'events', eventId, 'rooms', r.id), { name: r.name, order: i }, { merge: true })),
       );
-      plan.talks.forEach((t) =>
+      const current = await guard(getDocs(collection(db, 'events', eventId, 'talks')));
+      const existing = new Map(current.docs.map((d) => [d.id, d.data()]));
+      plan.talks.forEach((t) => {
+        const old = existing.get(t.code);
+        const content = {
+          title: t.title,
+          speakers: t.speakers,
+          // a live talk stays in the room it is running in
+          roomId: old?.state === 'live' ? (old.roomId as string) : t.room,
+          start: Timestamp.fromDate(t.start),
+          end: Timestamp.fromDate(t.end),
+        };
         ops.push((b) =>
-          b.set(talkRef(eventId, t.code), {
-            title: t.title,
-            speakers: t.speakers,
-            roomId: t.room,
-            start: Timestamp.fromDate(t.start),
-            end: Timestamp.fromDate(t.end),
-            state: 'scheduled',
-            questionsClosed: false,
-          }),
-        ),
-      );
+          old
+            ? b.update(talkRef(eventId, t.code), content)
+            : b.set(talkRef(eventId, t.code), { ...content, state: 'scheduled', questionsClosed: false }),
+        );
+      });
       await guard(commitChunks(db, ops));
     },
     async speakerKey(eventId, talkId) {
@@ -519,25 +543,16 @@ export function createFirestoreBackend(): QaBackend {
       }
       return rows.sort((a, b) => a.talk.localeCompare(b.talk) || a.createdAt.getTime() - b.createdAt.getTime());
     },
-    async purgeIdentities(eventId) {
+    async eraseAttendeeData(eventId) {
       const talks = await guard(getDocs(collection(db, 'events', eventId, 'talks')));
       const ops: Array<(b: WriteBatch) => void> = [];
       let n = 0;
       for (const t of talks.docs) {
-        const [qs, vs] = await Promise.all([
-          getDocs(questionsCol(eventId, t.id)),
-          getDocs(collection(db, 'events', eventId, 'talks', t.id, 'votes')),
-        ]);
-        qs.docs.forEach((d) => {
-          if (d.data().authorUid !== '') {
-            n++;
-            ops.push((b) => b.update(d.ref, { authorUid: '' }));
-          }
-        });
-        vs.docs.forEach((d) => ops.push((b) => b.delete(d.ref)));
+        n += (await guard(getDocs(questionsCol(eventId, t.id)))).size;
+        ops.push(...(await guard(talkContentOps(eventId, t.id))));
       }
       for (const sub of ['attendees', 'pseudonyms'] as const) {
-        const snap = await getDocs(collection(db, 'events', eventId, sub));
+        const snap = await guard(getDocs(collection(db, 'events', eventId, sub)));
         snap.docs.forEach((d) => ops.push((b) => b.delete(d.ref)));
       }
       await guard(commitChunks(db, ops));

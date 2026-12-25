@@ -66,7 +66,7 @@
         eventId,
         code,
         q.id,
-        queue.onStage.map((s) => s.id),
+        all.filter((s) => s.status === 'onstage').map((s) => s.id),
       );
     } catch {
       toast(t('err.denied'), 'error');

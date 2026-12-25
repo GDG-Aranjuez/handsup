@@ -390,7 +390,7 @@ fun AdminQueueScreen(app: AppModel, route: Route.AdminQueue) {
                 AdminQuestionCard(q, onStage = false) {
                     when (lane) {
                         Lane.OPEN -> {
-                            AppButton(t("admin.onStage"), { act { app.backend.putOnStage(eventId, code, q.id, queue.onStage.map { it.id }) } }, enabled = !busy, icon = AppIcon.Pin, tag = "act-stage")
+                            AppButton(t("admin.onStage"), { act { app.backend.putOnStage(eventId, code, q.id, all.filter { it.status == QuestionStatus.ONSTAGE }.map { it.id }) } }, enabled = !busy, icon = AppIcon.Pin, tag = "act-stage")
                             AppButton(t("admin.markAnswered"), { setStatus(q, QuestionStatus.ANSWERED) }, kind = ButtonKind.Ghost, enabled = !busy, icon = AppIcon.Check)
                             AppButton(t("admin.followup"), { setStatus(q, QuestionStatus.FOLLOWUP) }, kind = ButtonKind.Ghost, enabled = !busy, icon = AppIcon.Message, tag = "act-followup")
                             AppButton(t("admin.hide"), { setStatus(q, QuestionStatus.HIDDEN) }, kind = ButtonKind.Danger, enabled = !busy, icon = AppIcon.EyeOff, tag = "act-hide")

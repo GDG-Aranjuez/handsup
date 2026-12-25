@@ -78,7 +78,7 @@
     confirmPurge = false;
     busy = true;
     try {
-      const n = await backend().purgeIdentities(eventId);
+      const n = await backend().eraseAttendeeData(eventId);
       toast(t('setup.purged', { n }));
     } catch {
       toast(t('err.denied'), 'error');
@@ -123,6 +123,9 @@
     <h3 class="font-semibold">{t('setup.privacy')}</h3>
     <p class="text-sm text-muted">{t('setup.purgeHelp')}</p>
     <button class="btn-danger w-fit" onclick={purge} disabled={busy} data-testid="purge">{confirmPurge ? t('common.sure') : t('setup.purge')}</button>
+    {#if confirmPurge}
+      <button class="btn-ghost w-fit" onclick={exportCsv} disabled={busy}><Icon name="download" size={16} />{t('setup.export')}</button>
+    {/if}
   </div>
 
   <div class="card flex flex-col gap-3 border-[#c0262d]/40">

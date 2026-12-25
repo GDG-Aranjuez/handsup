@@ -53,8 +53,8 @@ export interface QaBackend {
   // --- reading ---
   listEvents(): Promise<EventDoc[]>;
   watchEvent(eventId: string, cb: (e: EventDoc | null) => void, onError?: (e: Error) => void): Unsub;
-  watchRooms(eventId: string, cb: (r: Room[]) => void): Unsub;
-  watchTalks(eventId: string, cb: (t: Talk[]) => void): Unsub;
+  watchRooms(eventId: string, cb: (r: Room[]) => void, onError?: (e: BackendError) => void): Unsub;
+  watchTalks(eventId: string, cb: (t: Talk[]) => void, onError?: (e: BackendError) => void): Unsub;
   watchQuestions(
     eventId: string,
     talkId: string,
@@ -111,7 +111,7 @@ export interface QaBackend {
   speakerKey(eventId: string, talkId: string): Promise<string>;
   exportQuestions(eventId: string): Promise<ExportRow[]>;
   /** Removes attendee identifiers (uids, votes, profiles, pseudonym claims). Keeps pseudonym + text. */
-  purgeIdentities(eventId: string): Promise<number>;
+  eraseAttendeeData(eventId: string): Promise<number>;
 
   // --- speaker ---
   openSpeakerSession(uid: string, eventId: string, talkId: string, key: string): Promise<void>;
@@ -120,7 +120,7 @@ export interface QaBackend {
 
 export class BackendError extends Error {
   constructor(
-    public code: 'denied' | 'offline' | 'not-found' | 'unknown',
+    public code: 'denied' | 'offline' | 'not-found' | 'quota' | 'unknown',
     message: string,
   ) {
     super(message);

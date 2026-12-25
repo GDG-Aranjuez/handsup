@@ -121,6 +121,10 @@ fun EventScreen(app: AppModel, route: Route.Event) {
     Column(Modifier.fillMaxSize()) {
         ScreenTopBar(st.event?.name ?: "…", onBack = if (app.nav.canGoBack) ({ app.nav.pop() }) else null, actions = { LangToggle(app); Spacer(Modifier.width(8.dp)) })
         if (!st.loaded) { LoadingBox(); return@Column }
+        if (st.error != null && st.event == null) {
+            ContentColumn { Text(t("err.join"), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("event-load-error")) }
+            return@Column
+        }
         if (st.event == null) {
             ContentColumn { Text(t("event.notFound"), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("event-not-found")) }
             return@Column
@@ -239,7 +243,11 @@ fun TalkScreen(app: AppModel, route: Route.Talk) {
     val mineIds = remember(mineQs) { mineQs.map { it.id }.toSet() }
     val canSend = open && me != null && draft.isNotBlank() && draft.length <= MAX_QUESTION_LENGTH && cooldown == 0L
 
-    fun errorText(e: Throwable) = if (e is BackendError && e.kind == BackendError.Kind.DENIED) t("err.denied") else t("err.generic")
+    fun errorText(e: Throwable) = when ((e as? BackendError)?.kind) {
+        BackendError.Kind.DENIED -> t("err.denied")
+        BackendError.Kind.QUOTA -> t("err.quota")
+        else -> t("err.generic")
+    }
 
     fun send() {
         val m = me ?: return

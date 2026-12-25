@@ -50,6 +50,7 @@ import es.gdgaranjuez.handsup.domain.toCsv
 import es.gdgaranjuez.handsup.domain.uniqueTalkCode
 import es.gdgaranjuez.handsup.i18n.t
 import kotlinx.coroutines.CancellationException
+import es.gdgaranjuez.handsup.domain.TalkState
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
@@ -175,8 +176,9 @@ private fun TalksTab(app: AppModel, st: EventState) {
                 AppTextField(speakers, { speakers = it.take(200) }, t("setup.speakers"), tag = "tk-speakers")
                 SectionTitle(t("setup.room"))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (r in st.rooms) ToggleChip(r.name, roomId == r.id, { roomId = r.id }, selectedColor = tokens.brand)
+                    for (r in st.rooms) ToggleChip(r.name, roomId == r.id, { if (st.talk(code)?.state != TalkState.LIVE) roomId = r.id }, selectedColor = tokens.brand)
                 }
+                if (st.talk(code)?.state == TalkState.LIVE) MutedText(t("setup.roomLive"), fontSize = 12)
                 AppTextField(date, { date = it.trim() }, t("setup.date"), placeholder = "2026-10-24", isError = date.isNotEmpty() && startMs == null, tag = "tk-date")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AppTextField(start, { start = it.trim() }, t("setup.start"), Modifier.weight(1f), placeholder = "10:00", tag = "tk-start")
@@ -195,7 +197,7 @@ private fun TalksTab(app: AppModel, st: EventState) {
                                 st.eventId,
                                 Talk(
                                     id = code, title = title.trim(), speakers = speakers.trim(), roomId = roomId,
-                                    startMs = startMs!!, endMs = endMs!!, state = existing?.state ?: es.gdgaranjuez.handsup.domain.TalkState.SCHEDULED,
+                                    startMs = startMs!!, endMs = endMs!!, state = existing?.state ?: TalkState.SCHEDULED,
                                     questionsClosed = existing?.questionsClosed ?: false, endedAtMs = existing?.endedAtMs,
                                 ),
                             )
@@ -384,6 +386,17 @@ private fun DataTab(app: AppModel, st: EventState) {
         }
     }
 
+    fun exportCsv() {
+        run {
+            val rows = app.backend.exportQuestions(st.eventId)
+            val csv = toCsv(
+                listOf("talk", "title", "pseudonym", "text", "delivery", "status", "votes", "created_at", "answer"),
+                rows.map { listOf(it.talk, it.talkTitle, it.pseudonym, it.text, it.delivery.wire, it.status.wire, it.votes, it.createdAtMs, it.answer) },
+            )
+            app.services.share(csv)
+        }
+    }
+
     ContentColumn {
         Text(t("setup.data"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
         AppCard {
@@ -400,24 +413,16 @@ private fun DataTab(app: AppModel, st: EventState) {
         }
         AppCard {
             Text(t("setup.export"), fontWeight = FontWeight.SemiBold)
-            AppButton("CSV", {
-                run {
-                    val rows = app.backend.exportQuestions(st.eventId)
-                    val csv = toCsv(
-                        listOf("talk", "title", "pseudonym", "text", "delivery", "status", "votes", "created_at", "answer"),
-                        rows.map { listOf(it.talk, it.talkTitle, it.pseudonym, it.text, it.delivery.wire, it.status.wire, it.votes, it.createdAtMs, it.answer) },
-                    )
-                    app.services.share(csv)
-                }
-            }, kind = ButtonKind.Ghost, enabled = !busy, icon = AppIcon.Download, tag = "export-csv")
+            AppButton("CSV", ::exportCsv, kind = ButtonKind.Ghost, enabled = !busy, icon = AppIcon.Download, tag = "export-csv")
         }
         AppCard {
             Text(t("setup.privacy"), fontWeight = FontWeight.SemiBold)
             MutedText(t("setup.purgeHelp"), fontSize = 13)
             AppButton(if (confirmPurge) t("common.sure") else t("setup.purge"), {
                 if (!confirmPurge) confirmPurge = true
-                else { confirmPurge = false; run { app.toast(t("setup.purged", "n" to app.backend.purgeIdentities(st.eventId))) } }
+                else { confirmPurge = false; run { app.toast(t("setup.purged", "n" to app.backend.eraseAttendeeData(st.eventId))) } }
             }, kind = ButtonKind.Danger, enabled = !busy, tag = "purge")
+            if (confirmPurge) AppButton(t("setup.export"), ::exportCsv, kind = ButtonKind.Ghost, enabled = !busy, icon = AppIcon.Download)
         }
         AppCard(borderColor = tokens.danger.copy(alpha = 0.5f)) {
             Text(t("setup.danger"), fontWeight = FontWeight.SemiBold, color = tokens.danger)
