@@ -52,7 +52,8 @@ test('no page breaks the content security policy', async ({ browser }) => {
     await page.waitForLoadState('load');
     await page.locator('h1').first().waitFor();
   }
-  expect(await page.locator('meta[http-equiv="content-security-policy"]').count()).toBe(1);
+  // the dev server sends the policy as a header; the build writes it as a <meta> tag
+  expect((await page.goto('/admin'))?.headers()['content-security-policy']).toContain("default-src 'self'");
   expect(blocked).toEqual([]);
   await ctx.close();
 });

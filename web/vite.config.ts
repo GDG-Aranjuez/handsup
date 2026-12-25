@@ -25,6 +25,7 @@ function contentSecurityPolicy(emulator: boolean) {
         'self' as const,
         'https://*.googleapis.com' as const,
         'https://*.sentry.io' as const,
+        'https://apis.google.com' as const,
         ...emulators,
       ],
       'frame-src': ['self' as const, 'https://*.firebaseapp.com' as const, ...emulators],
