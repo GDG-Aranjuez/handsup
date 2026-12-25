@@ -142,3 +142,33 @@ test('an unknown address shows the error page', async ({ page }) => {
   await page.goto('/nope/at/all');
   await expect(page.getByTestId('error-page')).toContainText('Esta página no existe');
 });
+
+test('a long unbroken question fits the room screen', async ({ browser }) => {
+  await makeEvent('bug-wide', true);
+  await question('events/bug-wide/talks/AAAAA/questions/u1_1', 'onstage', 'read');
+  await adminSet('events/bug-wide/talks/AAAAA/questions/u1_1', {
+    text: 'x'.repeat(280),
+    status: 'onstage',
+    authorUid: 'u1',
+    pseudonym: 'Ada Curie',
+    delivery: 'read',
+    votes: 0,
+    createdAt: CREATED,
+  });
+  const { ctx, page } = await newUser(browser, { desktop: true });
+  await page.goto('/stage/bug-wide/main');
+  await expect(page.getByTestId('stage-question')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await ctx.close();
+});
+
+test('the room screen says when its address is wrong', async ({ browser }) => {
+  await makeEvent('bug-room');
+  await adminSet('events/bug-room/rooms/other', { name: 'Other', order: 1, liveTalkId: null });
+  const { ctx, page } = await newUser(browser, { desktop: true });
+  await page.goto('/stage/bug-room/nope');
+  await expect(page.getByTestId('stage-unknown')).toBeVisible();
+  await page.goto('/stage/no-such-event/main');
+  await expect(page.getByTestId('stage-unknown')).toBeVisible();
+  await ctx.close();
+});

@@ -53,7 +53,10 @@ test('no page breaks the content security policy', async ({ browser }) => {
     await page.locator('h1').first().waitFor();
   }
   // the dev server sends the policy as a header; the build writes it as a <meta> tag
-  expect((await page.goto('/admin'))?.headers()['content-security-policy']).toContain("default-src 'self'");
+  const policy = (await page.goto('/admin'))?.headers()['content-security-policy'];
+  expect(policy).toContain("default-src 'self'");
+  // Firestore loads this pixel to tell a network problem from a server problem
+  expect(policy).toMatch(/img-src[^;]*https:\/\/www\.google\.com\/images\/cleardot\.gif/);
   expect(blocked).toEqual([]);
   await ctx.close();
 });

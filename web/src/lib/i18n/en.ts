@@ -99,6 +99,7 @@ export const en: Record<string, string> = {
   'stage.idle': 'Waiting for the next talk…',
   'stage.ask': 'Ask your question from your phone',
   'stage.code': 'Talk code',
+  'stage.unknown': 'We could not find this room. Check the address.',
 
   'speaker.title': 'Questions to answer',
   'speaker.help':

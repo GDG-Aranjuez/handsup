@@ -1,6 +1,6 @@
 # Roadmap: production ready
 
-FresON Fest 2026 (2026-10-24) was the first Event. This is the work that turns the MVP into a product that can run more Events. Open work is tracked in the [Production ready](https://github.com/GDG-Aranjuez/handsup/milestone/1) milestone.
+This is the work that turns the MVP into a product that can run Events. The app has not been used at a real one yet (not at FresON Fest 2026). Open work is tracked in the [Production ready](https://github.com/GDG-Aranjuez/handsup/milestone/1) milestone.
 
 ## Decisions
 
@@ -23,6 +23,6 @@ FresON Fest 2026 (2026-10-24) was the first Event. This is the work that turns t
 
 Built and merged: retention purge, bug fixes, error page and crash reporting, quality gates, governance, rules deploy from CI, mobile release hardening, tag releases.
 
-Waiting on the owner (`tools/owner-setup.sh`): purge credentials and arming (**due 2027-01-22**), release keystore, API key restrictions, Sentry projects, CodeRabbit, Play and Apple accounts.
+Waiting on the owner (`tools/owner-setup.sh`): purge credentials and arming (before the next Event), release keystore, API key restrictions, Sentry projects, CodeRabbit, Play and Apple accounts.
 
 Not yet run for real: the purge against production, the rules deploy, the release workflow, Sentry events.
