@@ -1,6 +1,7 @@
 package es.gdgaranjuez.handsup.data
 
 import dev.gitlive.firebase.Firebase
+import dev.gitlive.firebase.auth.FirebaseAuthException
 import dev.gitlive.firebase.auth.FirebaseUser
 import dev.gitlive.firebase.auth.GoogleAuthProvider
 import dev.gitlive.firebase.auth.auth
@@ -30,6 +31,7 @@ import es.gdgaranjuez.handsup.domain.cleanPseudonym
 import es.gdgaranjuez.handsup.domain.generatePseudonym
 import es.gdgaranjuez.handsup.domain.generateSpeakerKey
 import es.gdgaranjuez.handsup.domain.pseudonymKey
+import es.gdgaranjuez.handsup.errorReporter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -45,7 +47,7 @@ private fun Throwable.toBackendError(): BackendError {
     val denied = (this is FirebaseFirestoreException && code == FirestoreExceptionCode.PERMISSION_DENIED) ||
         message?.contains("PERMISSION_DENIED", ignoreCase = true) == true ||
         message?.contains("Missing or insufficient permissions", ignoreCase = true) == true
-    return when {
+    val error = when {
         denied -> BackendError(BackendError.Kind.DENIED, message.orEmpty())
 
         message?.contains("UNAVAILABLE", ignoreCase = true) == true -> BackendError(BackendError.Kind.OFFLINE, message.orEmpty())
@@ -55,6 +57,14 @@ private fun Throwable.toBackendError(): BackendError {
 
         else -> BackendError(BackendError.Kind.UNKNOWN, message.orEmpty())
     }
+    // Denied and offline are expected; so is a wrong password.
+    val unexpected = error.kind == BackendError.Kind.QUOTA ||
+        (error.kind == BackendError.Kind.UNKNOWN && this !is FirebaseAuthException)
+    if (unexpected) {
+        val code = if (error.kind == BackendError.Kind.QUOTA) "quota" else null
+        errorReporter?.report("${this::class.simpleName}: ${message.orEmpty()}", code)
+    }
+    return error
 }
 
 private inline fun <T> guard(block: () -> T): T = try {

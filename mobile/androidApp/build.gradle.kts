@@ -103,6 +103,7 @@ tasks.matching { it.name == "packageRelease" || it.name == "packageReleaseBundle
 dependencies {
     implementation(libs.sentry.android)
     implementation(projects.composeApp)
+    implementation(projects.domain)
     implementation(libs.gitlive.app)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
