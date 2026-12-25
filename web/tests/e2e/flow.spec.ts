@@ -107,7 +107,12 @@ test.describe.serial('live Q&A flow', () => {
   });
 
   test('putting another question on stage marks the previous one answered', async () => {
-    await org.page.getByTestId('queue-list').getByTestId('admin-question').filter({ hasText: 'primer trabajo' }).getByTestId('act-stage').click();
+    await org.page
+      .getByTestId('queue-list')
+      .getByTestId('admin-question')
+      .filter({ hasText: 'primer trabajo' })
+      .getByTestId('act-stage')
+      .click();
     await expect(stage.page.getByTestId('stage-question')).toContainText('primer trabajo');
     await org.page.getByTestId('lane-answered').click();
     await expect(org.page.getByTestId('queue-list').getByTestId('admin-question')).toContainText('¿Cómo empezaste');
@@ -133,16 +138,23 @@ test.describe.serial('live Q&A flow', () => {
     await org.page.getByTestId('lane-hidden').click();
     await org.page.getByRole('button', { name: 'Restaurar' }).click();
     await org.page.getByTestId('lane-open').click();
-    await org.page.getByTestId('queue-list').getByTestId('admin-question').filter({ hasText: 'primer trabajo' }).getByTestId('act-followup').click();
+    await org.page
+      .getByTestId('queue-list')
+      .getByTestId('admin-question')
+      .filter({ hasText: 'primer trabajo' })
+      .getByTestId('act-followup')
+      .click();
     await expect(org.page.getByTestId('lane-followup')).toContainText('1');
 
     // organizer generates the speaker link
     await org.page.goto(`/admin/e/${EVENT}`);
     await org.page.locator(`[data-testid=admin-talk][data-code=${TALK}]`).getByTestId('speaker-link').click();
-    await expect.poll(async () => (await adminDoc(`events/${EVENT}/talkSecrets/${TALK}`))?.speakerKey, { timeout: 8000 }).toBeTruthy();
+    await expect
+      .poll(async () => (await adminDoc(`events/${EVENT}/talkSecrets/${TALK}`))?.speakerKey, { timeout: 8000 })
+      .toBeTruthy();
     const key = (await adminDoc(`events/${EVENT}/talkSecrets/${TALK}`))!.speakerKey as string;
 
-    const speaker = await newUser((org.ctx.browser())!);
+    const speaker = await newUser(org.ctx.browser()!);
     await speaker.page.goto(`/speaker/${EVENT}/${TALK}/${key}`);
     await expect(speaker.page.getByTestId('speaker-talk')).toContainText('La primera misión');
     const card = speaker.page.getByTestId('speaker-question');
@@ -173,7 +185,12 @@ test.describe.serial('live Q&A flow', () => {
     await card.locator('textarea').fill('Pregunta editada');
     await card.getByRole('button', { name: 'Guardar' }).click();
     await expect(a1.page.getByTestId('my-list')).toContainText('Pregunta editada');
-    await a1.page.getByTestId('my-list').getByTestId('question').filter({ hasText: 'Pregunta editada' }).getByTestId('q-withdraw').click();
+    await a1.page
+      .getByTestId('my-list')
+      .getByTestId('question')
+      .filter({ hasText: 'Pregunta editada' })
+      .getByTestId('q-withdraw')
+      .click();
     await expect(a1.page.getByTestId('my-list')).toContainText('Retirada');
   });
 

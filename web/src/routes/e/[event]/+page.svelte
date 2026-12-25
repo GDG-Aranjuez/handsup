@@ -65,7 +65,7 @@
   {/if}
 
   <section aria-labelledby="live-h" class="flex flex-col gap-3">
-    <h2 id="live-h" class="text-sm font-semibold uppercase tracking-wide text-muted">{t('event.liveNow')}</h2>
+    <h2 id="live-h" class="text-muted text-sm font-semibold tracking-wide uppercase">{t('event.liveNow')}</h2>
     {#if live.length === 0}
       <div class="card text-muted" data-testid="no-live">{t('event.noLive')}</div>
     {/if}
@@ -73,14 +73,14 @@
       <a
         href="{base}/e/{eventId}/t/{talk.id}"
         onclick={() => pickRoom(talk.roomId)}
-        class="card flex flex-col gap-2 border-2 border-brand transition-colors hover:bg-surface-2"
+        class="card border-brand hover:bg-surface-2 flex flex-col gap-2 border-2 transition-colors"
         data-testid="live-talk"
       >
         <div class="flex items-center gap-2">
           <Chip tone="live">● {t('talk.state.live')}</Chip>
-          {#if ctx.rooms.length > 1}<span class="text-sm text-muted">{roomName(talk.roomId)}</span>{/if}
+          {#if ctx.rooms.length > 1}<span class="text-muted text-sm">{roomName(talk.roomId)}</span>{/if}
         </div>
-        <p class="text-lg font-semibold leading-snug">{talk.title}</p>
+        <p class="text-lg leading-snug font-semibold">{talk.title}</p>
         {#if talk.speakers}<p class="text-muted">{talk.speakers}</p>{/if}
         <span class="btn-primary mt-1 w-full sm:w-auto">{t('event.ask')}</span>
       </a>
@@ -92,7 +92,7 @@
     <div class="flex gap-2">
       <input
         id="code"
-        class="input font-mono text-lg uppercase tracking-[0.3em]"
+        class="input font-mono text-lg tracking-[0.3em] uppercase"
         bind:value={code}
         oninput={() => (codeError = false)}
         placeholder="ABCDE"
@@ -108,7 +108,7 @@
   </form>
 
   <section aria-labelledby="agenda-h" class="flex flex-col gap-3">
-    <h2 id="agenda-h" class="text-sm font-semibold uppercase tracking-wide text-muted">{t('event.agenda')}</h2>
+    <h2 id="agenda-h" class="text-muted text-sm font-semibold tracking-wide uppercase">{t('event.agenda')}</h2>
     {#if ctx.loaded && ctx.talks.length === 0}
       <p class="text-muted">{t('event.noTalks')}</p>
     {/if}
@@ -118,13 +118,13 @@
           <a
             href="{base}/e/{eventId}/t/{talk.id}"
             onclick={() => pickRoom(talk.roomId)}
-            class="card flex items-start gap-3 !p-3 hover:bg-surface-2"
+            class="card hover:bg-surface-2 flex items-start gap-3 !p-3"
             data-testid="agenda-item"
           >
-            <span class="w-12 shrink-0 pt-0.5 font-mono text-sm text-muted">{formatTime(talk.start)}</span>
+            <span class="text-muted w-12 shrink-0 pt-0.5 font-mono text-sm">{formatTime(talk.start)}</span>
             <span class="min-w-0 flex-1">
-              <span class="block font-medium leading-snug">{talk.title}</span>
-              <span class="block text-sm text-muted">
+              <span class="block leading-snug font-medium">{talk.title}</span>
+              <span class="text-muted block text-sm">
                 {[talk.speakers, ctx.rooms.length > 1 ? roomName(talk.roomId) : ''].filter(Boolean).join(' · ')}
               </span>
             </span>
@@ -133,7 +133,7 @@
             {:else if talk.state === 'ended'}
               <Chip>{t('talk.state.ended')}</Chip>
             {/if}
-            <Icon name="back" size={16} class="mt-1 rotate-180 text-muted" />
+            <Icon name="back" size={16} class="text-muted mt-1 rotate-180" />
           </a>
         </li>
       {/each}

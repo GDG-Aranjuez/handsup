@@ -40,13 +40,17 @@
   <title>{ctx.event?.name ?? 'handsup'}</title>
 </svelte:head>
 
-<header class="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur">
+<header class="border-line bg-surface/90 sticky top-0 z-20 border-b backdrop-blur">
   <div class="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
-    <a href="{base}/e/{page.params.event}" class="flex min-w-0 items-center gap-3" aria-label={ctx.event?.name ?? 'handsup'}>
+    <a
+      href="{base}/e/{page.params.event}"
+      class="flex min-w-0 items-center gap-3"
+      aria-label={ctx.event?.name ?? 'handsup'}
+    >
       {#if ctx.event?.branding.logo}
         <img src={ctx.event.branding.logo} alt="" class="h-9 w-9 rounded-lg object-contain" />
       {:else}
-        <span class="grid h-9 w-9 place-items-center rounded-lg bg-brand text-lg font-bold text-on-brand">✋</span>
+        <span class="bg-brand text-on-brand grid h-9 w-9 place-items-center rounded-lg text-lg font-bold">✋</span>
       {/if}
       <span class="truncate text-lg font-bold">{ctx.event?.name ?? '…'}</span>
     </a>

@@ -14,7 +14,8 @@ export const en: Record<string, string> = {
   'common.sure': 'Sure?',
   'lang.switch': 'Change language',
   'offline.banner': 'You are offline. Your changes will be sent when you reconnect.',
-  'privacy.note': 'You ask anonymously under a made-up name. Your questions, their answers, your votes and name are erased 90 days after the event. No analytics or tracking cookies. If something breaks, we may send an anonymous error report without question text.',
+  'privacy.note':
+    'You ask anonymously under a made-up name. Your questions, their answers, your votes and name are erased 90 days after the event. No analytics or tracking cookies. If something breaks, we may send an anonymous error report without question text.',
 
   'err.denied': 'That could not be done. Too fast, or questions closed?',
   'err.quota': 'The service hit its daily limit. Please tell the organizers.',
@@ -100,7 +101,8 @@ export const en: Record<string, string> = {
   'stage.code': 'Talk code',
 
   'speaker.title': 'Questions to answer',
-  'speaker.help': 'These questions did not get answered live. Write a short reply and the person who asked will see it.',
+  'speaker.help':
+    'These questions did not get answered live. Write a short reply and the person who asked will see it.',
   'speaker.empty': 'No questions are waiting for an answer.',
   'speaker.invalid': 'This link is not valid or has expired.',
   'speaker.yourAnswer': 'Your answer',
@@ -196,7 +198,8 @@ export const en: Record<string, string> = {
   'setup.imported': '{n} talks imported',
   'setup.export': 'Export questions',
   'setup.privacy': 'Privacy',
-  'setup.purgeHelp': 'Deletes the questions, answers, votes and attendee names of this event. This cannot be undone: export the CSV first if you want to keep it.',
+  'setup.purgeHelp':
+    'Deletes the questions, answers, votes and attendee names of this event. This cannot be undone: export the CSV first if you want to keep it.',
   'setup.purge': 'Erase attendee data',
   'setup.purged': 'Attendee data erased ({n} questions)',
   'setup.danger': 'Danger zone',

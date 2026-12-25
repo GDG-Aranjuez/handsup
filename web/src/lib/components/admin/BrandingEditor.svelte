@@ -6,7 +6,6 @@
   import { applyBranding } from '#lib/state.svelte';
   import { toast } from '#lib/toast.svelte';
 
-  let { eventId }: { eventId: string } = $props();
   const ctx = getEventContext();
 
   let name = $state('');
@@ -82,31 +81,51 @@
     <div>
       <label class="label" for="b-primary">{t('setup.primary')}</label>
       <div class="flex gap-2">
-        <input type="color" class="h-11 w-14 rounded-lg border border-line bg-surface p-1" bind:value={primary} aria-label={t('setup.primary')} />
+        <input
+          type="color"
+          class="border-line bg-surface h-11 w-14 rounded-lg border p-1"
+          bind:value={primary}
+          aria-label={t('setup.primary')}
+        />
         <input id="b-primary" class="input font-mono" bind:value={primary} maxlength="7" data-testid="brand-primary" />
       </div>
     </div>
     <div>
       <label class="label" for="b-accent">{t('setup.accent')}</label>
       <div class="flex gap-2">
-        <input type="color" class="h-11 w-14 rounded-lg border border-line bg-surface p-1" bind:value={accent} aria-label={t('setup.accent')} />
+        <input
+          type="color"
+          class="border-line bg-surface h-11 w-14 rounded-lg border p-1"
+          bind:value={accent}
+          aria-label={t('setup.accent')}
+        />
         <input id="b-accent" class="input font-mono" bind:value={accent} maxlength="7" />
       </div>
     </div>
     <div class="sm:col-span-2">
       <label class="label" for="b-logo">{t('setup.logo')}</label>
       <div class="flex items-center gap-3">
-        {#if logo}<img src={logo} alt="" class="h-12 w-12 rounded-lg border border-line object-contain" />{/if}
-        <input id="b-logo" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" onchange={pickLogo} class="text-sm" />
-        {#if logo}<button type="button" class="btn-ghost !min-h-9" onclick={() => (logo = undefined)}>{t('common.remove')}</button>{/if}
+        {#if logo}<img src={logo} alt="" class="border-line h-12 w-12 rounded-lg border object-contain" />{/if}
+        <input
+          id="b-logo"
+          type="file"
+          accept="image/png,image/jpeg,image/svg+xml,image/webp"
+          onchange={pickLogo}
+          class="text-sm"
+        />
+        {#if logo}<button type="button" class="btn-ghost !min-h-9" onclick={() => (logo = undefined)}>
+            {t('common.remove')}
+          </button>{/if}
       </div>
     </div>
-    <div class="sm:col-span-2 flex flex-wrap items-center gap-3">
+    <div class="flex flex-wrap items-center gap-3 sm:col-span-2">
       <span class="btn-primary pointer-events-none">{t('setup.preview')}</span>
       <span class="text-sm {primaryContrast >= 4.5 ? 'text-ok' : 'text-warn'}">
         {t('setup.contrast', { n: primaryContrast.toFixed(1) })}
       </span>
     </div>
   </div>
-  <button class="btn-primary w-fit" type="submit" disabled={!valid} data-testid="save-branding">{t('common.save')}</button>
+  <button class="btn-primary w-fit" type="submit" disabled={!valid} data-testid="save-branding">
+    {t('common.save')}
+  </button>
 </form>

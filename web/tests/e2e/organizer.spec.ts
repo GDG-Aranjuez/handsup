@@ -12,7 +12,10 @@ async function makeEvent(id: string, live = false) {
     createdAt: CREATED,
   });
   await adminSet(`events/${id}/rooms/main`, { name: 'Main', order: 0, liveTalkId: live ? 'AAAAA' : null });
-  for (const [code, state] of [['AAAAA', live ? 'live' : 'scheduled'], ['BBBBB', 'scheduled']]) {
+  for (const [code, state] of [
+    ['AAAAA', live ? 'live' : 'scheduled'],
+    ['BBBBB', 'scheduled'],
+  ]) {
     await adminSet(`events/${id}/talks/${code}`, {
       title: `Talk ${code}`,
       speakers: '',
@@ -26,7 +29,15 @@ async function makeEvent(id: string, live = false) {
 }
 
 const question = (path: string, status: string, delivery: string) =>
-  adminSet(path, { text: path, delivery, authorUid: 'u1', pseudonym: 'Ada Curie', status, votes: 0, createdAt: CREATED });
+  adminSet(path, {
+    text: path,
+    delivery,
+    authorUid: 'u1',
+    pseudonym: 'Ada Curie',
+    status,
+    votes: 0,
+    createdAt: CREATED,
+  });
 
 const row = (page: Page, code: string) => page.locator(`[data-testid=admin-talk][data-code=${code}]`);
 
@@ -72,8 +83,13 @@ test('re-importing a talk keeps it live', async ({ browser }) => {
   await setupTab(page, 'bug-import', 'data');
   await page.getByTestId('import-text').fill(
     JSON.stringify({
-      rooms: [{ id: 'main', name: 'Main' }, { id: 'other', name: 'Other' }],
-      talks: [{ code: 'AAAAA', title: 'Renamed', room: 'other', start: '2027-05-01T10:00:00Z', end: '2027-05-01T11:00:00Z' }],
+      rooms: [
+        { id: 'main', name: 'Main' },
+        { id: 'other', name: 'Other' },
+      ],
+      talks: [
+        { code: 'AAAAA', title: 'Renamed', room: 'other', start: '2027-05-01T10:00:00Z', end: '2027-05-01T11:00:00Z' },
+      ],
     }),
   );
   await page.getByTestId('run-import').click();

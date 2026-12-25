@@ -14,7 +14,8 @@ export const es: Record<string, string> = {
   'common.sure': '¿Seguro?',
   'lang.switch': 'Cambiar idioma',
   'offline.banner': 'Sin conexión. Tus cambios se enviarán al volver.',
-  'privacy.note': 'Pregunta de forma anónima con un nombre de pega. Tus preguntas, respuestas, votos y nombre se borran 90 días después del evento. Sin analítica ni cookies de seguimiento. Si algo falla, podemos enviar un informe de error anónimo, sin el texto de las preguntas.',
+  'privacy.note':
+    'Pregunta de forma anónima con un nombre de pega. Tus preguntas, respuestas, votos y nombre se borran 90 días después del evento. Sin analítica ni cookies de seguimiento. Si algo falla, podemos enviar un informe de error anónimo, sin el texto de las preguntas.',
 
   'err.denied': 'No se pudo completar la acción. ¿Demasiado rápido o preguntas cerradas?',
   'err.quota': 'El servicio ha alcanzado su límite diario. Avisa a la organización.',
@@ -189,14 +190,16 @@ export const es: Record<string, string> = {
   'setup.teamSuperadminOnly': 'Solo la persona administradora de la instancia puede cambiar esta lista.',
   'setup.data': 'Datos',
   'setup.import': 'Importar charlas (JSON)',
-  'setup.importHelp': 'Sube un archivo o pega el JSON con salas y charlas. Las charlas sin código reciben uno automático.',
+  'setup.importHelp':
+    'Sube un archivo o pega el JSON con salas y charlas. Las charlas sin código reciben uno automático.',
   'setup.importBadJson': 'El texto no es un JSON válido.',
   'setup.importPreview': 'Listo para importar: {rooms} salas y {talks} charlas.',
   'setup.importRun': 'Importar',
   'setup.imported': '{n} charlas importadas',
   'setup.export': 'Exportar preguntas',
   'setup.privacy': 'Privacidad',
-  'setup.purgeHelp': 'Elimina preguntas, respuestas, votos y nombres de asistentes de este evento. No se puede deshacer: exporta antes el CSV si quieres conservarlo.',
+  'setup.purgeHelp':
+    'Elimina preguntas, respuestas, votos y nombres de asistentes de este evento. No se puede deshacer: exporta antes el CSV si quieres conservarlo.',
   'setup.purge': 'Borrar datos de asistentes',
   'setup.purged': 'Datos borrados ({n} preguntas)',
   'setup.danger': 'Zona de peligro',

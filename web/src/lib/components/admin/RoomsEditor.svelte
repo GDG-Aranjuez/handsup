@@ -62,16 +62,39 @@
   <ul class="flex flex-col gap-2">
     {#each ctx.rooms as r (r.id)}
       <li class="card flex items-center gap-3 !p-3">
-        <input class="input" value={r.name} maxlength="60" onchange={(e) => rename(r.id, e.currentTarget.value)} aria-label={t('setup.roomName')} />
-        <code class="text-xs text-muted">{r.id}</code>
-        <button class="btn-danger !min-h-9 !px-3" onclick={() => remove(r.id)} aria-label={confirmDelete === r.id ? undefined : t('common.delete')}>
+        <input
+          class="input"
+          value={r.name}
+          maxlength="60"
+          onchange={(e) => rename(r.id, e.currentTarget.value)}
+          aria-label={t('setup.roomName')}
+        />
+        <code class="text-muted text-xs">{r.id}</code>
+        <button
+          class="btn-danger !min-h-9 !px-3"
+          onclick={() => remove(r.id)}
+          aria-label={confirmDelete === r.id ? undefined : t('common.delete')}
+        >
           {#if confirmDelete === r.id}{t('common.sure')}{:else}<Icon name="trash" size={16} />{/if}
         </button>
       </li>
     {/each}
   </ul>
   <form class="flex gap-2" onsubmit={add}>
-    <input class="input" bind:value={newName} placeholder={t('setup.roomName')} maxlength="60" data-testid="new-room-name" />
-    <button class="btn-primary" type="submit" disabled={!slug(newName) || !!ctx.room(slug(newName))} data-testid="add-room"><Icon name="plus" size={16} />{t('common.add')}</button>
+    <input
+      class="input"
+      bind:value={newName}
+      placeholder={t('setup.roomName')}
+      maxlength="60"
+      data-testid="new-room-name"
+    />
+    <button
+      class="btn-primary"
+      type="submit"
+      disabled={!slug(newName) || !!ctx.room(slug(newName))}
+      data-testid="add-room"
+    >
+      <Icon name="plus" size={16} />{t('common.add')}
+    </button>
   </form>
 </section>

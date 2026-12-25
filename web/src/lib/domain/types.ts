@@ -1,12 +1,5 @@
 export type Delivery = 'speak' | 'read';
-export type QuestionStatus =
-  | 'pending'
-  | 'open'
-  | 'onstage'
-  | 'answered'
-  | 'followup'
-  | 'hidden'
-  | 'withdrawn';
+export type QuestionStatus = 'pending' | 'open' | 'onstage' | 'answered' | 'followup' | 'hidden' | 'withdrawn';
 export type TalkState = 'scheduled' | 'live' | 'ended';
 export type SortMode = 'votes' | 'time';
 

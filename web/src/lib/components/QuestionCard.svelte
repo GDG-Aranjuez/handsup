@@ -44,11 +44,15 @@
     if (Object.keys(patch).length) onedit?.(patch);
     editing = false;
   }
-  const statusTone = (s: string) => (s === 'onstage' ? 'brand' : s === 'answered' ? 'ok' : s === 'followup' ? 'warn' : 'neutral');
+  const statusTone = (s: string) =>
+    s === 'onstage' ? 'brand' : s === 'answered' ? 'ok' : s === 'followup' ? 'warn' : 'neutral';
 </script>
 
 <article
-  class="card flex gap-3 !p-3 {q.status === 'onstage' ? 'border-2 border-brand' : ''} {q.status === 'withdrawn' || q.status === 'hidden' ? 'opacity-60' : ''}"
+  class="card flex gap-3 !p-3 {q.status === 'onstage' ? 'border-brand border-2' : ''} {q.status === 'withdrawn' ||
+  q.status === 'hidden'
+    ? 'opacity-60'
+    : ''}"
   data-testid="question"
   data-status={q.status}
 >
@@ -62,13 +66,17 @@
     {#if editing}
       <div class="flex flex-col gap-2">
         {#if textEditable}
-          <textarea class="input !min-h-24 py-2" bind:value={text} maxlength={MAX_QUESTION_LENGTH} aria-label={t('talk.editText')}></textarea>
+          <textarea
+            class="input !min-h-24 py-2"
+            bind:value={text}
+            maxlength={MAX_QUESTION_LENGTH}
+            aria-label={t('talk.editText')}></textarea>
         {:else}
-          <p class="whitespace-pre-wrap break-words">{q.text}</p>
-          <p class="text-xs text-muted">{t('talk.editLocked')}</p>
+          <p class="break-words whitespace-pre-wrap">{q.text}</p>
+          <p class="text-muted text-xs">{t('talk.editLocked')}</p>
         {/if}
         <div class="flex gap-2" role="radiogroup" aria-label={t('delivery.label')}>
-          {#each ['read', 'speak'] as const as d}
+          {#each ['read', 'speak'] as const as d (d)}
             <button
               type="button"
               role="radio"
@@ -81,18 +89,22 @@
           {/each}
         </div>
         <div class="flex gap-2">
-          <button class="btn-primary !min-h-9" onclick={save} disabled={textEditable && !text.trim()}>{t('common.save')}</button>
+          <button class="btn-primary !min-h-9" onclick={save} disabled={textEditable && !text.trim()}>
+            {t('common.save')}
+          </button>
           <button class="btn-ghost !min-h-9" onclick={() => (editing = false)}>{t('common.cancel')}</button>
         </div>
       </div>
     {:else}
-      <p class="whitespace-pre-wrap break-words text-[17px] leading-snug" data-testid="q-text">{q.text}</p>
+      <p class="text-[17px] leading-snug break-words whitespace-pre-wrap" data-testid="q-text">{q.text}</p>
     {/if}
 
     {#if q.answer}
-      <div class="rounded-xl bg-surface-2 p-3 text-sm" data-testid="q-answer">
-        <p class="mb-1 flex items-center gap-1 font-semibold text-accent-text"><Icon name="message" size={14} />{t('talk.speakerAnswer')}</p>
-        <p class="whitespace-pre-wrap break-words">{q.answer.text}</p>
+      <div class="bg-surface-2 rounded-xl p-3 text-sm" data-testid="q-answer">
+        <p class="text-accent-text mb-1 flex items-center gap-1 font-semibold">
+          <Icon name="message" size={14} />{t('talk.speakerAnswer')}
+        </p>
+        <p class="break-words whitespace-pre-wrap">{q.answer.text}</p>
       </div>
     {/if}
 
@@ -102,10 +114,14 @@
         <Chip tone={statusTone(q.status)}>{t(`status.${q.status}`)}</Chip>
       {/if}
       {#if editable && !editing}
-        <button class="chip hover:bg-line" onclick={startEdit} data-testid="q-edit"><Icon name="pencil" size={14} />{t('common.edit')}</button>
+        <button class="chip hover:bg-line" onclick={startEdit} data-testid="q-edit">
+          <Icon name="pencil" size={14} />{t('common.edit')}
+        </button>
       {/if}
       {#if mine && (q.status === 'open' || q.status === 'pending') && !editing}
-        <button class="chip hover:bg-line" onclick={onwithdraw} data-testid="q-withdraw"><Icon name="x" size={14} />{t('talk.withdraw')}</button>
+        <button class="chip hover:bg-line" onclick={onwithdraw} data-testid="q-withdraw">
+          <Icon name="x" size={14} />{t('talk.withdraw')}
+        </button>
       {/if}
     </div>
   </div>

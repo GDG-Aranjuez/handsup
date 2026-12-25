@@ -3,9 +3,7 @@ import type { Question, SortMode } from './types';
 /** Votes desc then oldest first, or oldest first. */
 export function sortQuestions(list: Question[], mode: SortMode): Question[] {
   const byTime = (a: Question, b: Question) => a.createdAt.getTime() - b.createdAt.getTime();
-  return [...list].sort(
-    mode === 'votes' ? (a, b) => b.votes - a.votes || byTime(a, b) : byTime,
-  );
+  return [...list].sort(mode === 'votes' ? (a, b) => b.votes - a.votes || byTime(a, b) : byTime);
 }
 
 export interface QueueView {

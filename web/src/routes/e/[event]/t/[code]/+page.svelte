@@ -7,13 +7,7 @@
   import Icon from '#lib/components/Icon.svelte';
   import QuestionCard from '#lib/components/QuestionCard.svelte';
   import { buildQueue, sortQuestions } from '#lib/domain/ordering';
-  import {
-    MAX_QUESTION_LENGTH,
-    type Attendee,
-    type Delivery,
-    type Question,
-    type SortMode,
-  } from '#lib/domain/types';
+  import { MAX_QUESTION_LENGTH, type Attendee, type Delivery, type Question, type SortMode } from '#lib/domain/types';
   import { getEventContext, windowOpen } from '#lib/eventContext.svelte';
   import { formatTime } from '#lib/format';
   import { report } from '#lib/monitoring';
@@ -50,7 +44,9 @@
   const queue = $derived(buildQueue(publicQs, sortMode));
   const mineSorted = $derived(sortQuestions(mineQs, 'time').reverse());
   const mineIds = $derived(new Set(mineQs.map((q) => q.id)));
-  const canSend = $derived(open && !!me && draft.trim().length > 0 && draft.length <= MAX_QUESTION_LENGTH && cooldown === 0);
+  const canSend = $derived(
+    open && !!me && draft.trim().length > 0 && draft.length <= MAX_QUESTION_LENGTH && cooldown === 0,
+  );
 
   onMount(() => {
     const tick = setInterval(() => (now = Date.now()), 1000);
@@ -76,7 +72,14 @@
         me = await b.joinEvent(ev, user.uid);
         if (cancelled) return;
         unsubs = [
-          b.watchQuestions(ev, c, 'public', user.uid, (q) => ((publicQs = q), (listError = false)), () => (listError = true)),
+          b.watchQuestions(
+            ev,
+            c,
+            'public',
+            user.uid,
+            (q) => ((publicQs = q), (listError = false)),
+            () => (listError = true),
+          ),
           b.watchQuestions(ev, c, 'mine', user.uid, (q) => (mineQs = q)),
           b.watchMyVotes(ev, c, user.uid, (ids) => (myVotes = ids)),
         ];
@@ -132,6 +135,8 @@
 
   // Actions on one question run in tap order: a second tap while the first write is
   // still pending is queued (not dropped), and decides from the optimistic state.
+  // plain Map: nothing renders from it
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity
   const queues = new Map<string, Promise<void>>();
   function guarded(id: string, fn: () => Promise<void>) {
     const run = (queues.get(id) ?? Promise.resolve()).then(fn).catch((err) => toast(errorText(err), 'error'));
@@ -184,7 +189,10 @@
 </svelte:head>
 
 <main class="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-4">
-  <a href="{base}/e/{eventId}?browse=1" class="inline-flex min-h-11 w-fit items-center gap-1 text-sm text-muted hover:text-ink">
+  <a
+    href="{base}/e/{eventId}?browse=1"
+    class="text-muted hover:text-ink inline-flex min-h-11 w-fit items-center gap-1 text-sm"
+  >
     <Icon name="back" size={16} />{t('talk.allTalks')}
   </a>
 
@@ -199,9 +207,9 @@
         {#if talk.state === 'live'}<Chip tone="live">● {t('talk.state.live')}</Chip>
         {:else if talk.state === 'ended'}<Chip>{t('talk.state.ended')}</Chip>
         {:else}<Chip>{t('talk.state.scheduled')} · {formatTime(talk.start)}</Chip>{/if}
-        {#if ctx.rooms.length > 1 && roomName}<span class="text-sm text-muted">{roomName}</span>{/if}
+        {#if ctx.rooms.length > 1 && roomName}<span class="text-muted text-sm">{roomName}</span>{/if}
       </div>
-      <h1 class="text-2xl font-bold leading-tight" data-testid="talk-title">{talk.title}</h1>
+      <h1 class="text-2xl leading-tight font-bold" data-testid="talk-title">{talk.title}</h1>
       {#if talk.speakers}<p class="text-muted">{talk.speakers}</p>{/if}
     </section>
 
@@ -213,19 +221,29 @@
     {/if}
 
     {#if me}
-      <div class="flex flex-wrap items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-sm" data-testid="pseudonym-bar">
+      <div
+        class="bg-surface-2 flex flex-wrap items-center gap-2 rounded-xl px-3 py-2 text-sm"
+        data-testid="pseudonym-bar"
+      >
         {#if editingName}
           <form class="flex flex-1 gap-2" onsubmit={saveName}>
             <input class="input !min-h-9" bind:value={nameDraft} maxlength="30" aria-label={t('talk.customName')} />
             <button class="btn-primary !min-h-9" type="submit">{t('common.save')}</button>
-            <button class="btn-ghost !min-h-9" type="button" onclick={() => (editingName = false)} aria-label={t('common.cancel')}>
+            <button
+              class="btn-ghost !min-h-9"
+              type="button"
+              onclick={() => (editingName = false)}
+              aria-label={t('common.cancel')}
+            >
               <Icon name="x" size={16} />
             </button>
           </form>
         {:else}
           <span class="text-muted">{t('talk.askingAs')}</span>
           <strong data-testid="my-pseudonym">{me.pseudonym}</strong>
-          <button class="chip ml-auto hover:bg-line" onclick={reroll} data-testid="reroll"><Icon name="dice" size={14} />{t('talk.reroll')}</button>
+          <button class="chip hover:bg-line ml-auto" onclick={reroll} data-testid="reroll">
+            <Icon name="dice" size={14} />{t('talk.reroll')}
+          </button>
           <button
             class="chip hover:bg-line"
             onclick={() => ((nameDraft = me!.pseudonym), (editingName = true))}
@@ -250,28 +268,30 @@
           bind:value={draft}
           placeholder={t('talk.placeholder')}
           maxlength={MAX_QUESTION_LENGTH}
-          disabled={!me}
-        ></textarea>
-        <div class="flex items-center justify-between text-xs text-muted">
+          disabled={!me}></textarea>
+        <div class="text-muted flex items-center justify-between text-xs">
           <span id="delivery-label">{t('delivery.label')}</span>
           <span class={draft.length > MAX_QUESTION_LENGTH - 20 ? 'text-warn' : ''} data-testid="counter">
             {draft.length}/{MAX_QUESTION_LENGTH}
           </span>
         </div>
         <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="delivery-label">
-          {#each ['read', 'speak'] as const as d}
+          {#each ['read', 'speak'] as const as d (d)}
             <button
               type="button"
               role="radio"
               aria-checked={delivery === d}
-              class="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-2 py-2 text-sm font-semibold transition-colors {delivery === d
+              class="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-2 py-2 text-sm font-semibold transition-colors {delivery ===
+              d
                 ? 'border-brand bg-brand/10 text-ink'
                 : 'border-line text-muted hover:bg-surface-2'}"
               onclick={() => (delivery = d)}
               data-testid="delivery-choice-{d}"
             >
-              <span class="flex items-center gap-1.5"><Icon name={d === 'speak' ? 'mic' : 'volume'} size={18} />{t(`delivery.${d}.short`)}</span>
-              <span class="text-xs font-normal text-muted">{t(`delivery.${d}.hint`)}</span>
+              <span class="flex items-center gap-1.5">
+                <Icon name={d === 'speak' ? 'mic' : 'volume'} size={18} />{t(`delivery.${d}.short`)}
+              </span>
+              <span class="text-muted text-xs font-normal">{t(`delivery.${d}.hint`)}</span>
             </button>
           {/each}
         </div>
@@ -285,17 +305,39 @@
 
     <div class="flex flex-col gap-2">
       <div class="flex items-center gap-2" role="tablist">
-        <button role="tab" aria-selected={tab === 'all'} class="chip {tab === 'all' ? '!bg-ink !text-surface' : ''}" onclick={() => (tab = 'all')} data-testid="tab-all">
+        <button
+          role="tab"
+          aria-selected={tab === 'all'}
+          class="chip {tab === 'all' ? '!bg-ink !text-surface' : ''}"
+          onclick={() => (tab = 'all')}
+          data-testid="tab-all"
+        >
           {t('talk.tabAll')} · {publicQs.length}
         </button>
-        <button role="tab" aria-selected={tab === 'mine'} class="chip {tab === 'mine' ? '!bg-ink !text-surface' : ''}" onclick={() => (tab = 'mine')} data-testid="tab-mine">
+        <button
+          role="tab"
+          aria-selected={tab === 'mine'}
+          class="chip {tab === 'mine' ? '!bg-ink !text-surface' : ''}"
+          onclick={() => (tab = 'mine')}
+          data-testid="tab-mine"
+        >
           {t('talk.tabMine')} · {mineQs.length}
         </button>
       </div>
       {#if tab === 'all'}
         <div class="flex gap-1" role="group" aria-label={t('talk.sort')}>
-          <button class="chip {sortMode === 'votes' ? '!bg-brand !text-on-brand' : ''}" onclick={() => (sortChoice = 'votes')}>{t('talk.sortVotes')}</button>
-          <button class="chip {sortMode === 'time' ? '!bg-brand !text-on-brand' : ''}" onclick={() => (sortChoice = 'time')}>{t('talk.sortTime')}</button>
+          <button
+            class="chip {sortMode === 'votes' ? '!bg-brand !text-on-brand' : ''}"
+            onclick={() => (sortChoice = 'votes')}
+          >
+            {t('talk.sortVotes')}
+          </button>
+          <button
+            class="chip {sortMode === 'time' ? '!bg-brand !text-on-brand' : ''}"
+            onclick={() => (sortChoice = 'time')}
+          >
+            {t('talk.sortTime')}
+          </button>
         </div>
       {/if}
     </div>
@@ -305,7 +347,13 @@
     {#if tab === 'all'}
       <section class="flex flex-col gap-3" data-testid="question-list">
         {#each queue.onStage as q (q.id)}
-          <QuestionCard {q} mine={mineIds.has(q.id)} voted={myVotes.has(q.id)} canVote={canVote(q)} onvote={() => toggleVote(q)} />
+          <QuestionCard
+            {q}
+            mine={mineIds.has(q.id)}
+            voted={myVotes.has(q.id)}
+            canVote={canVote(q)}
+            onvote={() => toggleVote(q)}
+          />
         {/each}
         {#each queue.open as q (q.id)}
           <QuestionCard
@@ -319,14 +367,22 @@
           />
         {/each}
         {#if publicQs.length === 0}
-          <p class="py-8 text-center text-muted" data-testid="empty">{t('talk.empty')}</p>
+          <p class="text-muted py-8 text-center" data-testid="empty">{t('talk.empty')}</p>
         {/if}
         {#if lastAnswered.length}
           <details class="mt-2">
-            <summary class="cursor-pointer py-2 text-sm font-semibold text-muted">{t('talk.answeredSection', { n: lastAnswered.length })}</summary>
+            <summary class="text-muted cursor-pointer py-2 text-sm font-semibold">
+              {t('talk.answeredSection', { n: lastAnswered.length })}
+            </summary>
             <div class="mt-2 flex flex-col gap-3">
               {#each lastAnswered as q (q.id)}
-                <QuestionCard {q} mine={mineIds.has(q.id)} voted={myVotes.has(q.id)} canVote={canVote(q)} onvote={() => toggleVote(q)} />
+                <QuestionCard
+                  {q}
+                  mine={mineIds.has(q.id)}
+                  voted={myVotes.has(q.id)}
+                  canVote={canVote(q)}
+                  onvote={() => toggleVote(q)}
+                />
               {/each}
             </div>
           </details>
@@ -346,17 +402,17 @@
             onedit={(p) => edit(q, p)}
           />
         {/each}
-        {#if mineQs.length === 0}<p class="py-8 text-center text-muted">{t('talk.emptyMine')}</p>{/if}
+        {#if mineQs.length === 0}<p class="text-muted py-8 text-center">{t('talk.emptyMine')}</p>{/if}
       </section>
     {/if}
 
-    <footer class="mt-4 flex flex-col gap-3 border-t border-line pt-4 text-xs text-muted">
+    <footer class="border-line text-muted mt-4 flex flex-col gap-3 border-t pt-4 text-xs">
       <p>{t('privacy.note')}</p>
       {#if session.user?.isAnonymous}
-        <button class="btn-ghost w-fit !min-h-9 text-sm" onclick={linkGoogle}>{t('talk.linkGoogle')}</button>
+        <button class="btn-ghost !min-h-9 w-fit text-sm" onclick={linkGoogle}>{t('talk.linkGoogle')}</button>
       {/if}
     </footer>
   {:else}
-    <div class="card animate-pulse py-10 text-center text-muted">{t('common.loading')}</div>
+    <div class="card text-muted animate-pulse py-10 text-center">{t('common.loading')}</div>
   {/if}
 </main>

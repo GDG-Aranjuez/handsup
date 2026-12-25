@@ -6,7 +6,8 @@
 </script>
 
 <span
-  class="inline-flex min-h-6 items-center gap-1 rounded-full bg-surface-2 px-2.5 text-xs font-semibold {delivery === 'speak'
+  class="bg-surface-2 inline-flex min-h-6 items-center gap-1 rounded-full px-2.5 text-xs font-semibold {delivery ===
+  'speak'
     ? 'text-accent-text'
     : 'text-muted'}"
   data-testid="delivery-{delivery}"

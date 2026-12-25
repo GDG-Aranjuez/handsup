@@ -1,12 +1,4 @@
-import type {
-  Attendee,
-  Delivery,
-  EventDoc,
-  Question,
-  QuestionStatus,
-  Room,
-  Talk,
-} from '../domain/types';
+import type { Attendee, Delivery, EventDoc, Question, QuestionStatus, Room, Talk } from '../domain/types';
 import type { ImportPlan } from '../domain/importer';
 
 export type Unsub = () => void;
