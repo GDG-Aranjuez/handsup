@@ -20,6 +20,10 @@
   const code = $derived((page.params.code ?? '').toUpperCase());
   const talk = $derived(ctx.talk(code));
   const settings = $derived(ctx.event?.settings);
+  // A phone left on a finished talk is offered the one that followed it.
+  const next = $derived(
+    talk?.state === 'ended' ? ctx.liveTalks.find((other) => other.roomId === talk.roomId) : undefined,
+  );
 
   let me = $state<Attendee | null>(null);
   let joinError = $state(false);
@@ -212,6 +216,13 @@
       <h1 class="text-2xl leading-tight font-bold" data-testid="talk-title">{talk.title}</h1>
       {#if talk.speakers}<p class="text-muted">{talk.speakers}</p>{/if}
     </section>
+
+    {#if next}
+      <a class="card flex flex-col gap-1" href="{base}/e/{eventId}/t/{next.id}" data-testid="now-live">
+        <span class="text-brand-text text-sm font-semibold">● {t('talk.nowLive')}</span>
+        <span class="font-semibold">{next.title}</span>
+      </a>
+    {/if}
 
     {#if joinError}
       <div class="card text-center" role="alert">

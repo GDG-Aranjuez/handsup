@@ -362,6 +362,23 @@ fun TalkScreen(app: AppModel, route: Route.Talk) {
                     if (talk.speakers.isNotBlank()) MutedText(talk.speakers, fontSize = 16)
                 }
             }
+            // A phone left on a finished talk is offered the one that followed it.
+            val next = if (talk.state == TalkState.ENDED) {
+                st.talks.firstOrNull { it.roomId == talk.roomId && it.state == TalkState.LIVE }
+            } else {
+                null
+            }
+            if (next != null) {
+                item {
+                    AppButton(
+                        "● " + t("talk.nowLive") + ": " + next.title,
+                        { app.nav.replace(Route.Talk(eventId, next.id)) },
+                        Modifier.fillMaxWidth(),
+                        kind = ButtonKind.Ghost,
+                        tag = "now-live",
+                    )
+                }
+            }
             if (joinError) {
                 item {
                     AppCard {
