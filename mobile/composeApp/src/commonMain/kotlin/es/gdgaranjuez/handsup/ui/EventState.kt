@@ -52,8 +52,8 @@ fun rememberEventState(app: AppModel, eventId: String, gate: suspend () -> Boole
                     app.backend.watchEvent(eventId).catch { state.error = it.message; state.loaded = true }
                         .collect { state.event = it; state.loaded = true }
                 }
-                launch { app.backend.watchRooms(eventId).catch { }.collect { state.rooms = it } }
-                launch { app.backend.watchTalks(eventId).catch { }.collect { state.talks = it } }
+                launch { app.backend.watchRooms(eventId).catch { state.error = it.message; state.loaded = true }.collect { state.rooms = it } }
+                launch { app.backend.watchTalks(eventId).catch { state.error = it.message; state.loaded = true }.collect { state.talks = it } }
             }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e

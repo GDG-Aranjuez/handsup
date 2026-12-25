@@ -115,9 +115,10 @@
         </div>
         <div>
           <label class="label" for="tk-room">{t('setup.room')}</label>
-          <select id="tk-room" class="input" bind:value={roomId}>
+          <select id="tk-room" class="input" bind:value={roomId} disabled={ctx.talk(code)?.state === 'live'}>
             {#each ctx.rooms as r}<option value={r.id}>{r.name}</option>{/each}
           </select>
+          {#if ctx.talk(code)?.state === 'live'}<p class="mt-1 text-xs text-muted">{t('setup.roomLive')}</p>{/if}
         </div>
         <div>
           <label class="label" for="tk-start">{t('setup.start')}</label>
@@ -157,7 +158,7 @@
         </span>
         <span class="font-mono text-sm tracking-widest text-muted">{tk.id}</span>
         <button class="btn-ghost !min-h-9 !px-3" onclick={() => startEdit(tk)} aria-label={t('common.edit')}><Icon name="pencil" size={16} /></button>
-        <button class="btn-danger !min-h-9 !px-3" onclick={() => remove(tk.id)} aria-label={t('common.delete')}>
+        <button class="btn-danger !min-h-9 !px-3" onclick={() => remove(tk.id)} aria-label={confirmDelete === tk.id ? undefined : t('common.delete')}>
           {#if confirmDelete === tk.id}{t('common.sure')}{:else}<Icon name="trash" size={16} />{/if}
         </button>
       </li>

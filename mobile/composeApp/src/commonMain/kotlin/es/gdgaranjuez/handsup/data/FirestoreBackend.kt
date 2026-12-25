@@ -48,6 +48,8 @@ private fun Throwable.toBackendError(): BackendError {
     return when {
         denied -> BackendError(BackendError.Kind.DENIED, message.orEmpty())
         message?.contains("UNAVAILABLE", ignoreCase = true) == true -> BackendError(BackendError.Kind.OFFLINE, message.orEmpty())
+        message?.contains("RESOURCE_EXHAUSTED", ignoreCase = true) == true ||
+            message?.contains("quota", ignoreCase = true) == true -> BackendError(BackendError.Kind.QUOTA, message.orEmpty())
         else -> BackendError(BackendError.Kind.UNKNOWN, message.orEmpty())
     }
 }
@@ -353,7 +355,8 @@ class FirestoreBackend : QaBackend {
         val room = roomRef.get()
         val liveId = if (room.exists) room.data<RoomWire>().liveTalkId else null
         val b = db.batch()
-        if (liveId != null && liveId != talkId) {
+        // the room may still point at a talk that no longer exists
+        if (liveId != null && liveId != talkId && talkRef(eventId, liveId).get().exists) {
             b.update(talkRef(eventId, liveId), "state" to "ended", "endedAt" to FieldValue.serverTimestamp)
         }
         b.update(talkRef(eventId, talkId), "state" to "live", "questionsClosed" to false)
@@ -381,7 +384,28 @@ class FirestoreBackend : QaBackend {
     override suspend fun saveTalk(eventId: String, talk: Talk) =
         guard { talkRef(eventId, talk.id).set(talk.toWire(), encodeDefaults = false) }
 
-    override suspend fun deleteTalk(eventId: String, talkId: String) = guard { talkRef(eventId, talkId).delete() }
+    /** Deletes of everything Attendees generated under a talk, plus its speaker link. */
+    private suspend fun talkContentOps(eventId: String, talkId: String): List<(WriteBatch) -> Unit> {
+        val ops = mutableListOf<(WriteBatch) -> Unit>()
+        questions(eventId, talkId).get().documents.forEach { d -> ops += { b -> b.delete(d.reference) } }
+        talkRef(eventId, talkId).collection("votes").get().documents.forEach { d -> ops += { b -> b.delete(d.reference) } }
+        val secret = event(eventId).collection("talkSecrets").document(talkId).get()
+        if (secret.exists) {
+            val key = secret.data<SecretRead>().speakerKey
+            ops += { b -> b.delete(db.collection("speakerKeys").document(key)) }
+            ops += { b -> b.delete(secret.reference) }
+        }
+        return ops
+    }
+
+    override suspend fun deleteTalk(eventId: String, talkId: String) = guard {
+        val ops = talkContentOps(eventId, talkId).toMutableList()
+        event(eventId).collection("rooms").get().documents
+            .filter { it.data<RoomWire>().liveTalkId == talkId }
+            .forEach { r -> ops += { b -> b.update(r.reference, "liveTalkId" to null) } }
+        ops += { b -> b.delete(talkRef(eventId, talkId)) }
+        commitChunks(ops)
+    }
 
     override suspend fun saveRoom(eventId: String, room: Room) = guard {
         event(eventId).collection("rooms").document(room.id).set(RoomWire(room.name, room.liveTalkId, room.order))
@@ -397,7 +421,8 @@ class FirestoreBackend : QaBackend {
         createdAt = if (createdAt) Timestamp.ServerTimestamp else null,
     )
 
-    override suspend fun saveEvent(event: EventDoc) = guard { event(event.id).set(event.toWrite(false), encodeDefaults = false) }
+    // update, not set: createdAt stays
+    override suspend fun saveEvent(event: EventDoc) = guard { event(event.id).update(event.toWrite(false), encodeDefaults = false) }
     override suspend fun createEvent(event: EventDoc) = guard { event(event.id).set(event.toWrite(true), encodeDefaults = false) }
 
     private suspend fun commitChunks(ops: List<(WriteBatch) -> Unit>) {
@@ -411,14 +436,7 @@ class FirestoreBackend : QaBackend {
     override suspend fun deleteEvent(eventId: String) = guard {
         val ops = mutableListOf<(WriteBatch) -> Unit>()
         for (t in event(eventId).collection("talks").get().documents) {
-            questions(eventId, t.id).get().documents.forEach { d -> ops += { b -> b.delete(d.reference) } }
-            talkRef(eventId, t.id).collection("votes").get().documents.forEach { d -> ops += { b -> b.delete(d.reference) } }
-            val secret = event(eventId).collection("talkSecrets").document(t.id).get()
-            if (secret.exists) {
-                val key = secret.data<SecretRead>().speakerKey
-                ops += { b -> b.delete(db.collection("speakerKeys").document(key)) }
-                ops += { b -> b.delete(secret.reference) }
-            }
+            ops += talkContentOps(eventId, t.id)
             ops += { b -> b.delete(t.reference) }
         }
         for (sub in listOf("rooms", "attendees", "pseudonyms")) {
@@ -451,13 +469,25 @@ class FirestoreBackend : QaBackend {
                 ops += { b -> b.set(roomsCol.document(r.id), RoomWire(r.name, null, i)) }
             }
         }
+        val current = event(eventId).collection("talks").get().documents.associate { it.id to it.data<TalkRead>() }
         plan.talks.forEach { t ->
+            val old = current[t.code]
+            // a live talk stays in the room it is running in
+            val roomId = if (old?.state == "live") old.roomId else t.room
             ops += { b ->
-                b.set(
-                    talkRef(eventId, t.code),
-                    TalkWrite(t.title, t.speakers, t.room, ms(t.startMs), ms(t.endMs), "scheduled", false),
-                    encodeDefaults = false,
-                )
+                if (old == null) {
+                    b.set(
+                        talkRef(eventId, t.code),
+                        TalkWrite(t.title, t.speakers, roomId, ms(t.startMs), ms(t.endMs), "scheduled", false),
+                        encodeDefaults = false,
+                    )
+                } else {
+                    b.update(
+                        talkRef(eventId, t.code),
+                        "title" to t.title, "speakers" to t.speakers, "roomId" to roomId,
+                        "start" to ms(t.startMs), "end" to ms(t.endMs),
+                    )
+                }
             }
         }
         commitChunks(ops)
@@ -490,17 +520,12 @@ class FirestoreBackend : QaBackend {
         rows.sortedWith(compareBy<ExportRow> { it.talk }.thenBy { it.createdAtMs })
     }
 
-    override suspend fun purgeIdentities(eventId: String): Int = guard {
+    override suspend fun eraseAttendeeData(eventId: String): Int = guard {
         val ops = mutableListOf<(WriteBatch) -> Unit>()
         var n = 0
         for (t in event(eventId).collection("talks").get().documents) {
-            for (q in questions(eventId, t.id).get().documents) {
-                if (q.data<QuestionRead>().authorUid != "") {
-                    n++
-                    ops += { b -> b.update(q.reference, "authorUid" to "") }
-                }
-            }
-            talkRef(eventId, t.id).collection("votes").get().documents.forEach { d -> ops += { b -> b.delete(d.reference) } }
+            n += questions(eventId, t.id).get().documents.size
+            ops += talkContentOps(eventId, t.id)
         }
         for (sub in listOf("attendees", "pseudonyms")) {
             event(eventId).collection(sub).get().documents.forEach { d -> ops += { b -> b.delete(d.reference) } }

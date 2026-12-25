@@ -137,7 +137,7 @@ test.describe.serial('event setup', () => {
 
     await page.getByTestId('purge').click();
     await page.getByTestId('purge').click();
-    await expect(page.getByText('Identidades borradas')).toBeVisible();
+    await expect(page.getByText('Datos borrados')).toBeVisible();
     await page.getByTestId('delete-slug').fill(SLUG);
     await page.getByTestId('delete-event').click();
     await expect(page).toHaveURL(/\/admin$/);

@@ -64,7 +64,7 @@
       <li class="card flex items-center gap-3 !p-3">
         <input class="input" value={r.name} maxlength="60" onchange={(e) => rename(r.id, e.currentTarget.value)} aria-label={t('setup.roomName')} />
         <code class="text-xs text-muted">{r.id}</code>
-        <button class="btn-danger !min-h-9 !px-3" onclick={() => remove(r.id)} aria-label={t('common.delete')}>
+        <button class="btn-danger !min-h-9 !px-3" onclick={() => remove(r.id)} aria-label={confirmDelete === r.id ? undefined : t('common.delete')}>
           {#if confirmDelete === r.id}{t('common.sure')}{:else}<Icon name="trash" size={16} />{/if}
         </button>
       </li>

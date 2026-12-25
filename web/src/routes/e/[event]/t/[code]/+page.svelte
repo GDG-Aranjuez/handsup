@@ -28,6 +28,7 @@
 
   let me = $state<Attendee | null>(null);
   let joinError = $state(false);
+  let rejoin = $state(0);
   let publicQs = $state<Question[]>([]);
   let mineQs = $state<Question[]>([]);
   let myVotes = $state<Set<string>>(new Set());
@@ -58,6 +59,7 @@
   $effect(() => {
     const ev = eventId;
     const c = code;
+    void rejoin;
     let cancelled = false;
     let unsubs: Array<() => void> = [];
     me = null;
@@ -88,8 +90,13 @@
     };
   });
 
+  $effect(() => {
+    if (session.user && me && session.user.uid !== me.uid) rejoin++;
+  });
+
   function errorText(e: unknown): string {
     if (e instanceof BackendError && e.code === 'denied') return t('err.denied');
+    if (e instanceof BackendError && e.code === 'quota') return t('err.quota');
     return t('err.generic');
   }
 

@@ -48,3 +48,20 @@ export async function ask(page: Page, text: string, delivery: 'speak' | 'read' =
   await page.locator('#q-text').fill(text);
   await page.getByTestId('send').click();
 }
+
+/** Writes a document straight into the Firestore emulator, bypassing rules. */
+export async function adminSet(path: string, data: Record<string, unknown>) {
+  const encode = (v: unknown): object =>
+    v === null ? { nullValue: null }
+    : v instanceof Date ? { timestampValue: v.toISOString() }
+    : typeof v === 'string' ? { stringValue: v }
+    : typeof v === 'boolean' ? { booleanValue: v }
+    : typeof v === 'number' ? { integerValue: String(v) }
+    : { mapValue: { fields: Object.fromEntries(Object.entries(v as object).map(([k, x]) => [k, encode(x)])) } };
+  const res = await fetch(`http://127.0.0.1:8080/v1/projects/handsup-demo/databases/(default)/documents/${path}`, {
+    method: 'PATCH',
+    headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, encode(v)])) }),
+  });
+  if (!res.ok) throw new Error(`adminSet ${path}: ${res.status} ${await res.text()}`);
+}

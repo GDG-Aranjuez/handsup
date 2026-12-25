@@ -28,7 +28,7 @@ data class ExportRow(
 
 /** Permission failures surface as [Kind.DENIED]. */
 class BackendError(val kind: Kind, message: String = "") : Exception(message) {
-    enum class Kind { DENIED, OFFLINE, NOT_FOUND, UNKNOWN }
+    enum class Kind { DENIED, OFFLINE, NOT_FOUND, QUOTA, UNKNOWN }
 }
 
 /**
@@ -88,6 +88,6 @@ interface QaBackend {
     /** The speaker link secret for a talk, created if needed. */
     suspend fun speakerKey(eventId: String, talkId: String): String
     suspend fun exportQuestions(eventId: String): List<ExportRow>
-    /** Removes attendee identifiers (uids, votes, profiles, claims). Keeps pseudonym + text. */
-    suspend fun purgeIdentities(eventId: String): Int
+    /** Erases everything Attendees generated for the event; returns the number of questions. */
+    suspend fun eraseAttendeeData(eventId: String): Int
 }
