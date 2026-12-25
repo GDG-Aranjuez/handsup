@@ -1,0 +1,18 @@
+language: en-US
+reviews:
+  profile: chill
+  request_changes_workflow: true
+  high_level_summary: true
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+  path_filters:
+    - "!**/*.png"
+    - "!**/pnpm-lock.yaml"
+    - "!**/GeneratedStrings.kt"
+  path_instructions:
+    - path: firebase/**
+      instructions: Every invariant lives in the security rules (no Cloud Functions). A rules change needs a test.
+    - path: "{web,mobile}/**"
+      instructions: Web and mobile implement the same QaBackend contract; flag a behaviour change made in only one.
