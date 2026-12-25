@@ -98,6 +98,7 @@ export const es: Record<string, string> = {
 
   'stage.idle': 'Esperando la próxima charla…',
   'stage.ask': 'Haz tu pregunta desde el móvil',
+  'talk.nowLive': 'Ahora en directo en esta sala',
   'stage.code': 'Código de la charla',
   'stage.unknown': 'No encontramos esta sala. Revisa la dirección.',
 

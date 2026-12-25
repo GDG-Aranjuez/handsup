@@ -172,3 +172,32 @@ test('the room screen says when its address is wrong', async ({ browser }) => {
   await expect(page.getByTestId('stage-unknown')).toBeVisible();
   await ctx.close();
 });
+
+test('an ended talk points to the one now live in its room', async ({ browser }) => {
+  await makeEvent('bug-next');
+  await adminSet('events/bug-next/talks/AAAAA', {
+    title: 'Talk AAAAA',
+    speakers: '',
+    roomId: 'main',
+    start: new Date('2027-05-01T08:00:00Z'),
+    end: new Date('2027-05-01T09:00:00Z'),
+    state: 'ended',
+    questionsClosed: false,
+  });
+  const { ctx, page } = await newUser(browser);
+  await page.goto('/e/bug-next/t/AAAAA');
+  await expect(page.getByTestId('talk-title')).toBeVisible();
+  await expect(page.getByTestId('now-live')).toHaveCount(0);
+  await adminSet('events/bug-next/talks/BBBBB', {
+    title: 'Talk BBBBB',
+    speakers: '',
+    roomId: 'main',
+    start: new Date('2027-05-01T09:00:00Z'),
+    end: new Date('2027-05-01T10:00:00Z'),
+    state: 'live',
+    questionsClosed: false,
+  });
+  await page.getByTestId('now-live').click();
+  await expect(page.getByTestId('talk-title')).toHaveText('Talk BBBBB');
+  await ctx.close();
+});
