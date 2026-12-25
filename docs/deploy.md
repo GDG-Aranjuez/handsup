@@ -43,7 +43,7 @@ Attendee data is erased 90 days after an Event: [runbook](runbooks/purge.md).
 
 ## Rules from CI
 
-`deploy-firebase.yml` deploys rules and indexes when `firebase/**` changes on `main`: it runs the rules tests, then waits for approval of the `production` environment. It needs the repository variables `GCP_WIF_PROVIDER` and `GCP_DEPLOY_SERVICE_ACCOUNT` (Workload Identity Federation, no stored key); without them it skips with a warning. The service account needs `roles/firebaserules.admin`, `roles/datastore.indexAdmin` and `roles/serviceusage.serviceUsageConsumer`. `tools/owner-setup.sh` creates all of it. Deploying by hand stays possible.
+`deploy-firebase.yml` deploys rules and indexes when `firebase/**` changes on `main`: it runs the rules tests, then waits for approval of the `production` environment. It needs the repository variables `GCP_WIF_PROVIDER` and `GCP_DEPLOY_SERVICE_ACCOUNT` (Workload Identity Federation, no stored key); without them it skips with a warning. The service account needs `roles/firebaserules.admin`, `roles/datastore.indexAdmin`, `roles/serviceusage.serviceUsageConsumer` and `roles/firebase.viewer`. `tools/owner-setup.sh` creates all of it. Deploying by hand stays possible.
 
 ## 3. Mobile
 
