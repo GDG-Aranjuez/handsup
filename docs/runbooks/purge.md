@@ -1,6 +1,6 @@
 # Runbook: Retention purge
 
-What Attendees generate for an Event is erased 90 days after its last Talk ends ([ADR 0003](../adr/0003-retention-purge-by-scheduled-action.md)). FresON Fest 2026 (2026-10-24) is due on **2027-01-22**.
+What Attendees generate for an Event is erased 90 days after its last Talk ends ([ADR 0003](../adr/0003-retention-purge-by-scheduled-action.md)). Arm it before the next Event that collects attendee data (the app was not used at FresON Fest 2026).
 
 | Erased | Kept |
 | --- | --- |

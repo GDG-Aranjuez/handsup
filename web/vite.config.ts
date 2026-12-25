@@ -20,7 +20,13 @@ function contentSecurityPolicy(emulator: boolean) {
       'default-src': ['self' as const],
       'script-src': ['self' as const, 'https://apis.google.com' as const, ...emulators],
       'style-src': ['self' as const, 'unsafe-inline' as const],
-      'img-src': ['self' as const, 'data:' as const, 'blob:' as const],
+      // cleardot.gif: Firestore's probe to tell a network problem from a server problem
+      'img-src': [
+        'self' as const,
+        'data:' as const,
+        'blob:' as const,
+        'https://www.google.com/images/cleardot.gif' as const,
+      ],
       'connect-src': [
         'self' as const,
         'https://*.googleapis.com' as const,

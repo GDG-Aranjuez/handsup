@@ -15,6 +15,8 @@
   const room = $derived(
     ctx.rooms.find((r) => r.id === page.params.room) ?? (ctx.rooms.length === 1 ? ctx.rooms[0] : undefined),
   );
+  // A mistyped address must not look like a room waiting for its next talk.
+  const unknown = $derived(ctx.loaded && (!ctx.event || (ctx.rooms.length > 0 && !room)));
   const talk = $derived(room?.liveTalkId ? ctx.talk(room.liveTalkId) : undefined);
   const onStage = $derived(talk ? qs.find((q) => q.status === 'onstage') : undefined);
 
@@ -49,12 +51,18 @@
     <h1 class="text-2xl font-bold sm:text-3xl">{ctx.event?.name ?? ''}</h1>
   </header>
 
-  {#if !talk}
+  {#if ctx.error || unknown}
+    <div class="grid place-items-center text-center" role="alert">
+      <p class="text-3xl font-semibold sm:text-5xl" data-testid="stage-unknown">
+        {t(ctx.error ? 'err.join' : 'stage.unknown')}
+      </p>
+    </div>
+  {:else if !talk}
     <div class="grid place-items-center text-center">
       <p class="text-muted text-3xl font-semibold sm:text-5xl" data-testid="stage-idle">{t('stage.idle')}</p>
     </div>
   {:else}
-    <div class="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+    <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
       <div class="flex flex-col gap-6">
         <p class="text-muted text-xl sm:text-2xl" data-testid="stage-title">{talk.title}</p>
         {#if onStage}
@@ -63,7 +71,7 @@
               <strong class="text-brand-text">{onStage.pseudonym}</strong>
               <DeliveryBadge delivery={onStage.delivery} />
             </div>
-            <p class="text-4xl leading-tight font-bold break-words sm:text-6xl">{onStage.text}</p>
+            <p class="text-4xl leading-tight font-bold wrap-anywhere sm:text-6xl">{onStage.text}</p>
           </div>
         {:else}
           <p class="text-4xl leading-tight font-bold sm:text-6xl" data-testid="stage-ask">{t('stage.ask')}</p>
