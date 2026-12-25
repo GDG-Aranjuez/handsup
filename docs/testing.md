@@ -2,7 +2,7 @@
 
 | Layer | Command | What it covers |
 | --- | --- | --- |
-| Firestore rules | `cd firebase && pnpm test` | 60+ cases against the emulator: roles, rate limit, one vote, pseudonym claims, grace period, speaker link, organizer isolation |
+| Firestore rules | `cd firebase && pnpm test` | 60+ cases against the emulator: roles, rate limit, one vote, pseudonym claims, grace period, speaker link, organizer isolation; the Retention purge |
 | Web domain + i18n | `cd web && pnpm test` | ordering, codes, pseudonyms, branding contrast, import, CSV, both languages have every key |
 | Web types | `cd web && pnpm check` | `svelte-check`, strict |
 | Web end to end | `cd web && pnpm test:e2e` | attendee, organizer, stage, speaker and setup flows on a mobile viewport; needs the emulators and a seed (below) |

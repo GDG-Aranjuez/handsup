@@ -14,7 +14,7 @@ export const es: Record<string, string> = {
   'common.sure': '¿Seguro?',
   'lang.switch': 'Cambiar idioma',
   'offline.banner': 'Sin conexión. Tus cambios se enviarán al volver.',
-  'privacy.note': 'Pregunta de forma anónima con un nombre de pega. Guardamos tus preguntas solo durante el evento y las identidades se borran a los 90 días. Sin analítica ni cookies de seguimiento.',
+  'privacy.note': 'Pregunta de forma anónima con un nombre de pega. Tus preguntas, respuestas, votos y nombre se borran 90 días después del evento. Sin analítica ni cookies de seguimiento.',
 
   'err.denied': 'No se pudo completar la acción. ¿Demasiado rápido o preguntas cerradas?',
   'err.generic': 'Algo ha fallado. Inténtalo de nuevo.',

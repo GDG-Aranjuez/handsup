@@ -37,6 +37,10 @@ The production project is `handsup-5f58e` (owner `gdg.aranjuez@gmail.com`, Spark
 
 `.github/workflows/deploy-web.yml` builds `web/` with `BASE_PATH=/handsup` and the production env file and publishes it. The app is at `https://gdg-aranjuez.github.io/handsup/`. A custom domain is a future step (see [future.md](future.md)).
 
+## Retention
+
+Attendee data is erased 90 days after an Event: [runbook](runbooks/purge.md).
+
 ## 3. Mobile
 
 See [mobile.md](mobile.md): Android APK (sideloaded) and iOS (Xcode / internal TestFlight).
