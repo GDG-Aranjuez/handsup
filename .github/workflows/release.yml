@@ -1,0 +1,153 @@
+name: Release
+
+# Pushing a tag vX.Y.Z (or vX.Y.Z-rcN) on main builds the apps, uploads them to Play internal
+# testing and TestFlight, and publishes a GitHub Release (docs/release.md, ADR 0004).
+# The web app is not part of this: every merge to main already deploys it.
+# A job whose secrets are missing is skipped with a warning.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Version and secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: release
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      code: ${{ steps.version.outputs.code }}
+      android: ${{ steps.secrets.outputs.android }}
+      play: ${{ steps.secrets.outputs.play }}
+      ios: ${{ steps.secrets.outputs.ios }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0 }
+      - name: The tag must be on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - id: version
+        run: |
+          code=$(tools/ci/version-code.sh "$GITHUB_REF_NAME")
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "name=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      - id: secrets
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          ASC: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          has() { if [ -n "$2" ]; then echo "$1=true" >> "$GITHUB_OUTPUT"; else echo "::warning::$1 secrets missing: skipped"; fi; }
+          has android "$KEYSTORE"
+          has play "$PLAY"
+          has ios "$ASC"
+
+  android:
+    name: Android bundle
+    needs: plan
+    if: needs.plan.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - name: Keystore
+        working-directory: mobile
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/release.jks" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
+      - name: Build APK and AAB
+        working-directory: mobile
+        env:
+          VERSION_CODE: ${{ needs.plan.outputs.code }}
+          VERSION_NAME: ${{ needs.plan.outputs.name }}
+          SENTRY_DSN: ${{ vars.SENTRY_DSN_ANDROID }}
+        run: |
+          ./gradlew :androidApp:assembleRelease :androidApp:bundleRelease --console=plain \
+            -Phandsup.versionCode="$VERSION_CODE" -Phandsup.versionName="$VERSION_NAME" -Phandsup.sentry.dsn="$SENTRY_DSN"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android
+          path: |
+            mobile/androidApp/build/outputs/apk/release/*.apk
+            mobile/androidApp/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+      - name: Upload to Play internal testing
+        if: needs.plan.outputs.play == 'true'
+        working-directory: mobile
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          gem install fastlane -v '~> 2.229' --no-document
+          fastlane android internal
+
+  ios:
+    name: iOS TestFlight
+    needs: plan
+    if: needs.plan.outputs.ios == 'true'
+    runs-on: macos-15
+    timeout-minutes: 90
+    environment: release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - name: Build and upload
+        working-directory: mobile
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          VERSION_CODE: ${{ needs.plan.outputs.code }}
+          VERSION_NAME: ${{ needs.plan.outputs.name }}
+          HANDSUP_SENTRY_DSN: ${{ vars.SENTRY_DSN_IOS }}
+        run: |
+          export ASC_KEY_PATH="$RUNNER_TEMP/asc.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$ASC_KEY_PATH"
+          # // starts a comment in xcconfig, so the DSN's slashes are written through $()
+          if [ -n "$HANDSUP_SENTRY_DSN" ]; then
+            echo "HANDSUP_SENTRY_DSN = ${HANDSUP_SENTRY_DSN/\/\//\/\$()\/}" > iosApp/Config.local.xcconfig
+          fi
+          gem install fastlane -v '~> 2.229' --no-document
+          fastlane ios beta
+
+  github-release:
+    name: GitHub Release
+    needs: [plan, android, ios]
+    # Publishes even when a store job was skipped, never when one failed.
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: needs.android.result == 'success'
+        with: { name: android, path: dist }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.name }}
+        run: |
+          awk -v v="## $VERSION" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
+          if [ -s notes.md ]; then set -- --notes-file notes.md; else set -- --generate-notes; fi
+          case "$GITHUB_REF_NAME" in *-rc*) set -- "$@" --prerelease ;; esac
+          files=$(find dist -name '*.apk' 2>/dev/null || true)
+          gh release create "$GITHUB_REF_NAME" $files --title "$GITHUB_REF_NAME" "$@"
