@@ -1,0 +1,40 @@
+# Run from mobile/: bundle exec fastlane <platform> <lane>. CI does this from release.yml.
+platform :android do
+  desc "Upload the signed AAB to Play internal testing. The app must already exist in Play Console."
+  lane :internal do
+    upload_to_play_store(
+      track: "internal",
+      aab: "androidApp/build/outputs/bundle/release/androidApp-release.aab",
+      json_key_data: ENV.fetch("PLAY_SERVICE_ACCOUNT_JSON"),
+      release_status: "draft",
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+end
+
+platform :ios do
+  desc "Build, sign with App Store Connect cloud signing and upload to TestFlight"
+  lane :beta do
+    key_path = File.expand_path(ENV.fetch("ASC_KEY_PATH"))
+    key_id = ENV.fetch("ASC_KEY_ID")
+    issuer_id = ENV.fetch("ASC_ISSUER_ID")
+    team_id = ENV.fetch("APPLE_TEAM_ID")
+    api_key = app_store_connect_api_key(key_id: key_id, issuer_id: issuer_id, key_filepath: key_path)
+    auth = "-allowProvisioningUpdates -authenticationKeyPath '#{key_path}' " \
+           "-authenticationKeyID #{key_id} -authenticationKeyIssuerID #{issuer_id}"
+
+    build_app(
+      project: "iosApp/iosApp.xcodeproj",
+      scheme: "iosApp",
+      export_method: "app-store-connect",
+      output_directory: "iosApp/build",
+      xcargs: "#{auth} HANDSUP_TEAM_ID=#{team_id} MARKETING_VERSION=#{ENV.fetch('VERSION_NAME')} " \
+              "CURRENT_PROJECT_VERSION=#{ENV.fetch('VERSION_CODE')}",
+      export_xcargs: auth,
+      export_options: { teamID: team_id, signingStyle: "automatic" }
+    )
+    upload_to_testflight(api_key: api_key, skip_waiting_for_build_processing: true)
+  end
+end
