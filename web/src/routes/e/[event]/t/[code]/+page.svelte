@@ -16,6 +16,7 @@
   } from '#lib/domain/types';
   import { getEventContext, windowOpen } from '#lib/eventContext.svelte';
   import { formatTime } from '#lib/format';
+  import { report } from '#lib/monitoring';
   import { t } from '#lib/i18n/index.svelte';
   import { requireUser, session } from '#lib/state.svelte';
   import { toast } from '#lib/toast.svelte';
@@ -81,6 +82,7 @@
         ];
       } catch (e) {
         console.error('handsup: join failed', (e as { code?: string }).code, (e as Error).message);
+        report(e, (e as { code?: string }).code);
         joinError = true;
       }
     })();
