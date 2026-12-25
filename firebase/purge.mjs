@@ -2,7 +2,7 @@
 // The Event, its Rooms, Talks and organizers stay. Dry run unless --apply.
 //
 //   gcloud auth application-default login          # or set GOOGLE_APPLICATION_CREDENTIALS
-//   node purge.mjs --project handsup-5f58e [--apply] [--max-deletes 5000]
+//   node purge.mjs --project handsup-5f58e [--apply] [--max-deletes 5000] [--as-of 2027-01-23]
 //
 // Output is counts only: CI logs of this repository are public.
 import { fileURLToPath } from 'node:url';
@@ -117,18 +117,28 @@ export async function purge({ db, auth, now = new Date(), apply = false, maxDele
   return report;
 }
 
+/** `--as-of 2027-01-23` previews what a later run would erase. It never deletes. */
+export function previewDate(value, apply) {
+  if (value === undefined) return new Date();
+  if (apply) throw new Error('--as-of is a preview: it cannot be combined with --apply');
+  const date = new Date(value);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(date.getTime())) throw new Error('--as-of takes YYYY-MM-DD');
+  return date;
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const one = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined);
   const project = one('--project');
   const maxDeletes = Number(one('--max-deletes') ?? MAX_DELETES);
   if (!project || !Number.isInteger(maxDeletes) || maxDeletes < 1) {
-    console.error('usage: node purge.mjs --project <id> [--apply] [--max-deletes <n>]');
+    console.error('usage: node purge.mjs --project <id> [--apply] [--max-deletes <n>] [--as-of <YYYY-MM-DD>]');
     process.exit(1);
   }
-  const app = initializeApp({ credential: applicationDefault(), projectId: project });
   const apply = args.includes('--apply');
-  const report = await purge({ db: getFirestore(app), auth: getAuth(app), apply, maxDeletes, log: console.log });
+  const now = previewDate(one('--as-of'), apply);
+  const app = initializeApp({ credential: applicationDefault(), projectId: project });
+  const report = await purge({ db: getFirestore(app), auth: getAuth(app), now, apply, maxDeletes, log: console.log });
   console.log(`${apply ? 'erased' : 'DRY RUN, would erase'}: ${report.documents} documents, ${report.accounts} anonymous accounts, ${report.events} events`);
   if (!report.complete) console.log('delete cap reached: the next run continues');
 }

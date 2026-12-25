@@ -123,7 +123,7 @@ jobs:
           printf '%s\n' "$ASC_KEY_P8" > "$ASC_KEY_PATH"
           # // starts a comment in xcconfig, so the DSN's slashes are written through $()
           if [ -n "$HANDSUP_SENTRY_DSN" ]; then
-            echo "HANDSUP_SENTRY_DSN = ${HANDSUP_SENTRY_DSN/\/\//\/\$()\/}" > iosApp/Config.local.xcconfig
+            printf 'HANDSUP_SENTRY_DSN = %s\n' "$HANDSUP_SENTRY_DSN" | sed 's|//|/$()/|' > iosApp/Config.local.xcconfig
           fi
           gem install fastlane -v '~> 2.229' --no-document
           fastlane ios beta
