@@ -11,6 +11,7 @@ import dev.gitlive.firebase.firestore.FirebaseFirestoreException
 import dev.gitlive.firebase.firestore.FirestoreExceptionCode
 import dev.gitlive.firebase.firestore.Timestamp
 import dev.gitlive.firebase.firestore.WriteBatch
+import dev.gitlive.firebase.firestore.code
 import dev.gitlive.firebase.firestore.firestore
 import es.gdgaranjuez.handsup.currentTimeMillis
 import es.gdgaranjuez.handsup.domain.Answer
