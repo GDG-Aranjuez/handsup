@@ -158,8 +158,11 @@ class FirestoreBackend : QaBackend {
         db.collection("events").get().documents.map { it.data<EventRead>().toDomain(it.id) }
     }
 
-    override fun watchEvent(eventId: String): Flow<EventDoc?> = event(eventId).snapshots.map { if (it.exists) it.data<EventRead>().toDomain(it.id) else null }
-        .catch { throw it.toBackendError() }
+    // Metadata changes are needed to hear the server confirm that a document really is missing.
+    override fun watchEvent(eventId: String): Flow<EventSnapshot> = event(eventId).snapshots(includeMetadataChanges = true).map {
+        val doc = if (it.exists) it.data<EventRead>().toDomain(it.id) else null
+        EventSnapshot(doc, confirmed = doc != null || !it.metadata.isFromCache)
+    }.catch { throw it.toBackendError() }
 
     override fun watchRooms(eventId: String): Flow<List<Room>> = event(eventId).collection("rooms").snapshots.map { snap ->
         snap.documents.map {

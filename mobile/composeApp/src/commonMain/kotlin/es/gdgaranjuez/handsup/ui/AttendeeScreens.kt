@@ -134,7 +134,7 @@ fun EventScreen(app: AppModel, route: Route.Event) {
             LoadingBox()
             return@Column
         }
-        if (st.error != null && st.event == null) {
+        if ((st.error != null || st.unreachable) && st.event == null) {
             ContentColumn { Text(t("err.join"), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("event-load-error")) }
             return@Column
         }

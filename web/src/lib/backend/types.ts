@@ -44,7 +44,8 @@ export interface QaBackend {
 
   // --- reading ---
   listEvents(): Promise<EventDoc[]>;
-  watchEvent(eventId: string, cb: (e: EventDoc | null) => void, onError?: (e: Error) => void): Unsub;
+  /** cb gets undefined while the server has not said whether the Event exists, null once it says no. */
+  watchEvent(eventId: string, cb: (e: EventDoc | null | undefined) => void, onError?: (e: Error) => void): Unsub;
   watchRooms(eventId: string, cb: (r: Room[]) => void, onError?: (e: BackendError) => void): Unsub;
   watchTalks(eventId: string, cb: (t: Talk[]) => void, onError?: (e: BackendError) => void): Unsub;
   watchQuestions(

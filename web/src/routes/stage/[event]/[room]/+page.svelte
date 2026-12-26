@@ -51,10 +51,10 @@
     <h1 class="text-2xl font-bold sm:text-3xl">{ctx.event?.name ?? ''}</h1>
   </header>
 
-  {#if ctx.error || unknown}
+  {#if ctx.error || ctx.unreachable || unknown}
     <div class="grid place-items-center text-center" role="alert">
       <p class="text-3xl font-semibold sm:text-5xl" data-testid="stage-unknown">
-        {t(ctx.error ? 'err.join' : 'stage.unknown')}
+        {t(ctx.error || ctx.unreachable ? 'err.join' : 'stage.unknown')}
       </p>
     </div>
   {:else if !talk}

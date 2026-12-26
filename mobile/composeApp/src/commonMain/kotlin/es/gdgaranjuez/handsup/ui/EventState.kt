@@ -28,6 +28,9 @@ class EventState(val eventId: String) {
     var allowed by mutableStateOf<Boolean?>(null)
     var error by mutableStateOf<String?>(null)
 
+    /** The server has not been reached, so it is unknown whether the event exists. */
+    var unreachable by mutableStateOf(false)
+
     fun talk(code: String): Talk? = talks.firstOrNull { it.id == code }
     fun room(id: String): Room? = rooms.firstOrNull { it.id == id }
     val liveTalks: List<Talk> get() = talks.filter { it.state == TalkState.LIVE }
@@ -55,7 +58,8 @@ fun rememberEventState(app: AppModel, eventId: String, gate: suspend () -> Boole
                         state.loaded = true
                     }
                         .collect {
-                            state.event = it
+                            state.unreachable = !it.confirmed
+                            state.event = it.event
                             state.loaded = true
                         }
                 }
