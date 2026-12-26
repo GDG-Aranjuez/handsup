@@ -13,7 +13,7 @@ UI text comes from the web dictionaries: `node tools/gen-kotlin-strings.mjs` reg
 
 ## Requirements
 
-JDK 17+, Android SDK (API 37, `local.properties` → `sdk.dir=…`), Xcode 16+ for iOS.
+JDK 21 for the apps (the Firebase emulators need JDK 25, see [testing](testing.md)), Android SDK (API 37, `local.properties` → `sdk.dir=…`), Xcode 16+ for iOS.
 
 ## Android
 

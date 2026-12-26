@@ -1,5 +1,7 @@
 # Testing
 
+The Firebase emulators need **JDK 25** (firebase-tools 16). Gradle builds use JDK 21.
+
 | Layer | Command | What it covers |
 | --- | --- | --- |
 | Firestore rules | `cd firebase && pnpm test` | 60+ cases against the emulator: roles, rate limit, one vote, pseudonym claims, grace period, speaker link, organizer isolation; the Retention purge |
