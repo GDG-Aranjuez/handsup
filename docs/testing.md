@@ -1,6 +1,6 @@
 # Testing
 
-The Firebase emulators need **JDK 25** (firebase-tools 16). Gradle builds use JDK 21.
+The Firebase emulators need **JDK 25** (firebase-tools 16). Gradle builds use JDK 21. With SDKMAN, run `sdk env` inside `firebase/` to switch to it (`sdk env install` the first time).
 
 | Layer | Command | What it covers |
 | --- | --- | --- |
