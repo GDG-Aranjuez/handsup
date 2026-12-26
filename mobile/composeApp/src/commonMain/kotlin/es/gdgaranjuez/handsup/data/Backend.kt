@@ -32,6 +32,12 @@ class BackendError(val kind: Kind, message: String = "") : Exception(message) {
 }
 
 /**
+ * The Event as last seen. [confirmed] is false while the server has not been reached,
+ * so a null [event] does not yet mean that there is none.
+ */
+data class EventSnapshot(val event: EventDoc?, val confirmed: Boolean)
+
+/**
  * Everything the UI needs from a backend. Firestore is the first implementation (ADR 0001);
  * the web app implements the same contract in TypeScript (web/src/lib/backend/types.ts).
  */
@@ -50,7 +56,7 @@ interface QaBackend {
 
     // reading
     suspend fun listEvents(): List<EventDoc>
-    fun watchEvent(eventId: String): Flow<EventDoc?>
+    fun watchEvent(eventId: String): Flow<EventSnapshot>
     fun watchRooms(eventId: String): Flow<List<Room>>
     fun watchTalks(eventId: String): Flow<List<Talk>>
     fun watchQuestions(eventId: String, talkId: String, scope: QuestionScope, uid: String?): Flow<List<Question>>

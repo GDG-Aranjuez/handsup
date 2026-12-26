@@ -9,6 +9,8 @@ export class EventContext {
   talks = $state<Talk[]>([]);
   loaded = $state(false);
   error = $state<string | null>(null);
+  /** The server has not been reached, so it is unknown whether the Event exists. */
+  unreachable = $state(false);
   #unsubs: Unsub[] = [];
 
   id: string;
@@ -24,6 +26,7 @@ export class EventContext {
     this.talks = [];
     this.loaded = false;
     this.error = null;
+    this.unreachable = false;
   }
 
   start(): void {
@@ -37,7 +40,8 @@ export class EventContext {
       b.watchEvent(
         this.id,
         (e) => {
-          this.event = e;
+          this.unreachable = e === undefined;
+          this.event = e ?? null;
           this.loaded = true;
         },
         failed,

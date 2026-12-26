@@ -263,9 +263,12 @@ export function createFirestoreBackend(): QaBackend {
       return snap.docs.map((d) => mapEvent(d.id, d.data()));
     },
     watchEvent(eventId, cb, onError) {
+      // A missing document served from the cache only means the server has not answered yet.
+      // Metadata changes are needed to hear the server confirm that it really is missing.
       return onSnapshot(
         ev(eventId),
-        (s) => cb(s.exists() ? mapEvent(s.id, s.data()) : null),
+        { includeMetadataChanges: true },
+        (s) => cb(s.exists() ? mapEvent(s.id, s.data()) : s.metadata.fromCache ? undefined : null),
         (e) => onError?.(wrap(e)),
       );
     },
